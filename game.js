@@ -6,7 +6,7 @@ takeSpoon=p=>net?act('grab_spoon'):local.takeSpoon(p);
 finishRound=()=>{if(!net)local.finishRound()};
 askExit=()=>{if(!net)return local.askExit();const box=document.createElement('div');box.id='exitfx';box.innerHTML='<div class="section"><div class="result">از بازی خارج می‌شی؟</div><button class="primary" id="stay">ادامه بازی</button><button class="secondary" id="leave">آره، خارج شو</button></div>';document.body.appendChild(box);document.getElementById('stay').onclick=()=>box.remove();document.getElementById('leave').onclick=()=>{box.remove();clearTimers();game=null;modePage()}};
 function onState(s){theme=s.theme;const old=game,n=s.players.length,rot=i=>i==null?null:(i-s.me+n)%n,order=s.players.map((_,k)=>s.players[(k+s.me)%n]);
- const g={players:order.map((p,i)=>({id:i,name:(p.online?'':'⚪ ')+p.name+' ('+fa(p.score)+')',isHuman:i===0,hand:i===0?(s.hand||[]).map(toCard):[],letters:p.letters,eliminated:p.out})),
+ const g={players:order.map((p,i)=>({id:i,name:(p.online?'':'⚪ ')+p.name+' ('+fa(p.score)+')',isHuman:i===0,hand:i===0?(s.hand||[]).map(toCard):[],letters:p.letters,eliminated:p.out,pts:p.score,pname:order[i].name})),
   phase:s.phase,round:s.round,log:s.log,spoonTaken:s.taken.map(rot),spoons:Array.from({length:s.spoons},(_,i)=>i<s.taken.length)};
  g.abs={me:s.me,n};g.activeIndex=Math.max(0,g.players.filter(p=>!p.eliminated).findIndex(p=>p.id===rot(s.turn)));
  if(!old||old.round!==g.round||old.phase==='ended'){clearTimers();g.seen=new Set();g.selected=-1}else{clearInterval(turnInterval);g.seen=old.seen;g.selected=old.phase===g.phase&&old.activeIndex===g.activeIndex?old.selected:-1}
