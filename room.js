@@ -1,7 +1,7 @@
 const local={passCard,beginSpoonRace,takeSpoon,finishRound,askExit,menu,modePage};
 function note(t){const el=document.getElementById('joinmsg');if(el)el.textContent=t}
 function leaveNet(tellServer){if(!net)return;const id=net;net=null;unwatch();try{sessionStorage.removeItem('vb-room')}catch(e){}if(tellServer)rpc('leave_room',{r:id}).catch(()=>{});
- try{theme=localStorage.getItem('vb-theme')||'classic';score=JSON.parse(localStorage.getItem('vb-full-game')||'{}').score||0}catch(e){}}
+ try{theme=localStorage.getItem('vb-theme')||'classic';score=(v=>v.one?v.score||0:Math.round((v.score||0)/10))(JSON.parse(localStorage.getItem('vb-full-game')||'{}'))}catch(e){}}
 async function enter(make){note('در حال اتصال…');try{await signIn();net=await make();try{sessionStorage.setItem('vb-room',net)}catch(e){}watch(net)}catch(e){note(e.message||'اتصال برقرار نشد.')}}
 menu=()=>{leaveNet(true);local.menu()};
 modePage=()=>{leaveNet(true);local.modePage()};

@@ -4,7 +4,7 @@ const SUITS=[{s:'♠',red:false},{s:'♥',red:true},{s:'♦',red:true},{s:'♣',
 const RANKS=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
 const LETTERS=Array.from('قاشق');
 let score=0,best=0,players=4,roomCode='',playerName='بازیکن',game=null,turnInterval=null,turnTimeout=null,botTimeout=null,spoonTimeouts=[],roundTimeout=null,selectedCard=-1;
-try{const saved=JSON.parse(localStorage.getItem('vb-full-game')||'{}');score=saved.score||0;best=saved.best||0;playerName=saved.name||playerName}catch(e){}
+try{const saved=JSON.parse(localStorage.getItem('vb-full-game')||'{}');score=saved.one?saved.score||0:Math.round((saved.score||0)/10);best=saved.one?saved.best||0:Math.round((saved.best||0)/10);playerName=saved.name||playerName}catch(e){}
 let muted=false,audio=null;try{muted=localStorage.getItem('vb-mute')==='1'}catch(e){}
 document.addEventListener('pointerdown',()=>{try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume()}catch(e){}});
 const SOUNDS={pass:[[320,0,.06]],turn:[[660,0,.1],[880,.09,.14]],spoon:[[1500,0,.09],[2100,.05,.18]],lose:[[330,0,.18],[247,.17,.2],[165,.36,.35]],win:[[523,0,.14],[659,.13,.14],[784,.26,.14],[1047,.39,.4]]};
@@ -26,7 +26,7 @@ const UIS={simple:'ساده',modern:'مدرن',liquid:'لیکویید'};
 function uiMarkup(){return `<div class="section"><b>حالت UI</b><div class="themes">${Object.entries(UIS).map(([k,v])=>`<button data-u="${k}" class="${k===ui?'on':''}">${v}</button>`).join('')}</div></div>`}
 function bindUi(){document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{ui=b.dataset.u;document.body.classList.toggle('modern',ui!=='simple');document.body.classList.toggle('glass',ui==='liquid');try{localStorage.setItem('vb-ui',ui)}catch(e){}document.querySelectorAll('[data-u]').forEach(x=>x.classList.toggle('on',x===b))})}
 const fa=n=>Number(n).toLocaleString('fa-IR');
-function save(){try{localStorage.setItem('vb-full-game',JSON.stringify({score,best,name:playerName}))}catch(e){}}
+function save(){try{localStorage.setItem('vb-full-game',JSON.stringify({one:1,score,best,name:playerName}))}catch(e){}}
 function frame(content){app.innerHTML=content;if(content.includes('class="table"'))document.body.dataset.theme=theme;else delete document.body.dataset.theme;app.classList.toggle('has-back',content.includes('class="back"'));window.scrollTo(0,0)}
 function back(fn){const b=document.getElementById('back');if(b)b.onclick=fn}
 function clearTimers(){clearInterval(turnInterval);clearTimeout(turnTimeout);clearTimeout(botTimeout);clearTimeout(roundTimeout);spoonTimeouts.forEach(clearTimeout);spoonTimeouts=[];document.getElementById('roundfx')?.remove()}
@@ -96,12 +96,12 @@ function takeSpoon(p){
  if(!game||game.phase!=='spoons'||p.eliminated||game.spoonTaken.includes(p.id))return false;
  const free=game.spoons.findIndex(x=>!x);
  if(free<0){
-   if(p.isHuman&&!game.latePenalty){game.latePenalty=true;score-=10;save();game.log.unshift('قاشقی باقی نمانده بود؛ ۱۰ امتیاز جریمه شدی.');renderGame()}
+   if(p.isHuman&&!game.latePenalty){game.latePenalty=true;score-=1;save();game.log.unshift('قاشقی باقی نمانده بود؛ ۱ امتیاز جریمه شدی.');renderGame()}
    return false;
  }
  game.spoons[free]=true;game.spoonTaken.push(p.id);
  if(p.isHuman){
-   if(hasFour(p)){score+=10;game.log.unshift('قاشق را درست گرفتی؛ ۱۰ امتیاز مثبت!')}
+   if(hasFour(p)){score+=1;game.log.unshift('قاشق را درست گرفتی؛ ۱ امتیاز مثبت!')}
       best=Math.max(best,score);save();
  }
  game.log.unshift(`${p.name} قاشق گرفت.`);const fromSpoons=rectOf('.spoons');renderGame();fly(fromSpoons,rectOf(`[data-seat="${p.id}"]`),'',SPOON(false));sound('spoon');
@@ -110,7 +110,7 @@ function takeSpoon(p){
 }
 function finishRound(){if(!game||game.phase!=='spoons'||game.roundEnding)return;game.roundEnding=true;clearTimeout(roundTimeout);spoonTimeouts.forEach(clearTimeout);const missed=alivePlayers().find(p=>!game.spoonTaken.includes(p.id));if(missed){missed.letters=Math.min(LETTERS.length,missed.letters+1);game.log.unshift(`${missed.name} قاشق نگرفت و حرف ${LETTERS[missed.letters-1]} را گرفت.`)}
  game.phase='roundEnd';renderGame();if(missed){showRoundResult(missed);if(missed.isHuman){sound('lose');buzz(350)}}game.next=()=>{if(!game)return;if(missed&&missed.letters>=LETTERS.length){missed.eliminated=true;game.log.unshift(`${missed.name} از بازی حذف شد.`)}const alive=alivePlayers();if(alive.length<=1){endGame(alive[0]);return}game.round++;dealRound()};roundTimeout=setTimeout(game.next,3000)}
-function endGame(winner){clearTimers();if(winner?.isHuman){score+=30;best=Math.max(best,score);save()}game.phase='ended';renderGame();sound(winner?.isHuman?'win':'lose');const b=document.getElementById('againGame');if(b)b.onclick=()=>{game=null;botPage()};const m=document.getElementById('mainMenu');if(m)m.onclick=menu}
+function endGame(winner){clearTimers();if(winner?.isHuman){score+=3;best=Math.max(best,score);save()}game.phase='ended';renderGame();sound(winner?.isHuman?'win':'lose');const b=document.getElementById('againGame');if(b)b.onclick=()=>{game=null;botPage()};const m=document.getElementById('mainMenu');if(m)m.onclick=menu}
 function cardHTML(c,i,selected){const isNew=!game.seen.has(c.id),order=isNew?game.fresh++:0;game.seen.add(c.id);const four=game.players[0].hand.filter(x=>x.rank===c.rank).length>=4;return `<button style="animation-delay:${order*90}ms" class="playcard ${isNew?'deal':''} ${four?'four':''} ${c.red?'red':''} ${selected?'selected':''}" data-card="${i}" aria-label="کارت ${c.rank}${c.suit}"><b>${c.rank}<br>${c.suit}</b><em>${COURT[c.rank]?'<svg viewBox="0 0 40 50" width="36" height="46">'+COURT[c.rank]+'</svg>':c.suit}</em><u>${c.rank}<br>${c.suit}</u></button>`}
 function renderGame(){if(!game)return;const scrollPos=window.scrollY;const alive=alivePlayers(),p=currentPlayer(),human=game.players[0],isHumanTurn=game.phase==='turn'&&p?.isHuman,canSpoon=game.phase==='spoons'&&!human.eliminated&&!game.spoonTaken.includes(0)&&game.spoons.some(x=>!x);
  let status=game.phase==='turn'?(p?.isHuman?'نوبت توست؛ یک کارت برای رد کردن انتخاب کن.':`نوبت ${p?.name||'بات'} است.`):game.phase==='spoons'?'قاشق‌ها را سریع بردار!':game.phase==='roundEnd'?'پایان این دور!':'بازی تمام شد.';
@@ -121,7 +121,7 @@ function renderGame(){if(!game)return;const scrollPos=window.scrollY;const alive
  <div class="section hand-wrap"><div class="row"><b>کارت‌های تو</b><span class="timertext" id="timer">${game.phase==='turn'?'۵.۰ ثانیه':'—'}</span></div><div class="timerbar"><div class="timerfill" id="timerfill" style="width:${game.phase==='turn'?'100':'0'}%"></div></div><div class="hand">${hand||'<span class="muted">کارت‌ها پس از شروع دور پخش می‌شوند.</span>'}</div>
  ${isHumanTurn?`<button class="primary" id="pass" ${game.selected<0?'disabled':''}>رد کردن کارت انتخاب‌شده</button>`:game.phase==='turn'?'<div class="muted">منتظر نوبت بعدی بمان…</div>':''}
  ${game.phase==='turn'&&hasFour(human)?'<button class="spoon-btn ready" id="takeNow">🥄 چهار کارت هم‌عدد دارم؛ قاشق!</button>':''}
- ${game.phase==='spoons'&&!human.eliminated&&!game.spoonTaken.includes(0)?`<button class="spoon-btn ${canSpoon?'ready':''}" id="takeSpoon">🥄 تلاش برای برداشتن قاشق</button><div class="note">اگر دیر برسی و قاشقی نمانده باشد، ۱۰ امتیاز جریمه می‌شوی.</div>`:''}
+ ${game.phase==='spoons'&&!human.eliminated&&!game.spoonTaken.includes(0)?`<button class="spoon-btn ${canSpoon?'ready':''}" id="takeSpoon">🥄 تلاش برای برداشتن قاشق</button><div class="note">اگر دیر برسی و قاشقی نمانده باشد، ۱ امتیاز جریمه می‌شوی.</div>`:''}
  ${game.phase==='roundEnd'?`<div class="result">این دور تمام شد</div><div class="note">دور بعدی تا چند لحظه دیگر شروع می‌شود…</div>`:''}
  ${game.phase==='ended'?`<div class="result">${winnerText(game)}</div><button class="primary" id="againGame">بازی دوباره</button><button class="secondary" id="mainMenu">منوی اصلی</button>`:''}
  </div><div class="section"><b>گزارش بازی</b><div class="log">${game.log.slice(0,8).map(x=>`• ${escapeHtml(x)}`).join('<br>')}</div></div>
