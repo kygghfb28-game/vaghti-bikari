@@ -5,7 +5,7 @@ winnerText=g=>{const w=[...g.players].sort(rankPlayers)[0];return w.isHuman?'ت�
 document.head.insertAdjacentHTML('beforeend','<style>#roundfx{overflow:auto}.mini{margin-top:12px;font-size:.85rem}.mini div{display:flex;justify-content:space-between;gap:8px;padding:4px 8px;border-top:1px solid #ffffff22}.rounds{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.rounds .on{border-color:var(--gold);color:var(--gold);font-weight:800}</style>');
 const roundNoTable=showRoundResult;
 showRoundResult=p=>{roundNoTable(p);const panel=document.querySelector('#roundfx .panel');if(!panel||!game)return;
- panel.insertAdjacentHTML('beforeend','<div class="mini">'+[...game.players].sort(rankPlayers).map(x=>`<div><span>${escapeHtml(x.pname??x.name)}</span><span>${x.pts==null?'':fa(x.pts)+' امتیاز · '}${fa(x.letters)} حرف</span></div>`).join('')+'</div>')};
+ panel.insertAdjacentHTML('beforeend','<div class="mini">'+[...game.players].sort(rankPlayers).map(x=>`<div><span>${escapeHtml(x.pname??x.name)}</span><span>${x.pts==null?'':fa(x.pts)+' امتیاز | '}${fa(x.letters)} حرف</span></div>`).join('')+'</div>')};
 const lobbyNoRounds=lobbyPage;
 lobbyPage=s=>{lobbyNoRounds(s);const go=document.getElementById('go')||document.getElementById('back');if(!go||s.rounds===undefined)return;
  const label=n=>n?fa(n)+' راند':'تا آخرین نفر';

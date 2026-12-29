@@ -4,4 +4,4 @@ const renderNoBoard=renderGame;
 renderGame=()=>{renderNoBoard();const res=document.querySelector('.result');if(!game||game.phase!=='ended'||!res||document.querySelector('.board'))return;
  const esc=t=>String(t).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
  const list=[...game.players].sort((a,b)=>rankPlayers(a,b));
- res.insertAdjacentHTML('afterend','<div class="board"><h3>🏆 جدول امتیازها</h3>'+list.map((p,i)=>`<div class="${p.isHuman?'me':''} ${i?'':'win'}"><b>${['🥇','🥈','🥉'][i]||fa(i+1)}</b><span>${esc(p.pname??p.name)}${p.isHuman?' (تو)':''}</span><small>${p.pts==null?'':fa(p.pts)+' امتیاز · '}${fa(p.letters)} حرف</small></div>`).join('')+'</div>')};
+ res.insertAdjacentHTML('afterend','<div class="board"><h3>🏆 جدول امتیازها</h3>'+list.map((p,i)=>`<div class="${p.isHuman?'me':''} ${i?'':'win'}"><b>${['🥇','🥈','🥉'][i]||fa(i+1)}</b><span>${esc(p.pname??p.name)}${p.isHuman?' (تو)':''}</span><small>${p.pts==null?'':fa(p.pts)+' امتیاز | '}${fa(p.letters)} حرف</small></div>`).join('')+'</div>')};

@@ -107,3 +107,10 @@ body.glass .back{border-radius:50%}
 .table .spoons.tap{gap:8px;padding:8px 0;min-height:120px}
 .table .spoons.tap svg:not(.gone){width:50px;height:112px;flex-basis:50px}
 .spoonhint{font-size:1.05rem}
+
+/* layout fixes */
+#app.has-back:has(.table){padding-top:68px}
+.seat .badgeletter{width:15px;height:21px;margin:0 1px;padding:0}
+.table .seats{width:100%;box-sizing:border-box}
+.seat{padding-left:2px;padding-right:2px;box-sizing:border-box}
+.seat .badgeletter{width:13px;margin:0 .5px;border-radius:5px;font-size:.7rem}

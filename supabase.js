@@ -8,4 +8,4 @@ async function signIn(){
   db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{storage:window.sessionStorage,storageKey:'vb-auth-'+tab}})}
  const {data}=await db.auth.getSession();if(data.session)return;
  const r=await db.auth.signInAnonymously();if(r.error)throw r.error}
-async function rpc(name,args){const {data,error}=await db.rpc(name,args);if(error)throw error;return data}
+async function rpc(name,args){const {data,error}=await db.rpc(name,args).abortSignal(AbortSignal.timeout(10000));if(error)throw error;return data}
