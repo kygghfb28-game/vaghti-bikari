@@ -99,3 +99,11 @@ body.glass.modern:not([data-theme]) button:not(.back),body.glass.modern:not([dat
 body.glass.modern:not([data-theme]) .primary{background:linear-gradient(135deg,#ffffff66,#8b5cff66 45%,#ff5fa288)}
 body.glass .back{border-radius:50%}
 @keyframes jelly{35%{scale:1.12 .88}65%{scale:.95 1.06}}body.glass button:active{animation:jelly .4s}
+
+/* bigger spoon area */
+.table .center-table{width:100%;box-sizing:border-box;padding:18px 8px}
+.table .spoons{min-height:100px;gap:6px;align-items:center}
+.table .spoons svg{width:40px;height:96px;flex:0 1 40px;min-width:0}
+.table .spoons.tap{gap:8px;padding:8px 0;min-height:120px}
+.table .spoons.tap svg:not(.gone){width:50px;height:112px;flex-basis:50px}
+.spoonhint{font-size:1.05rem}
