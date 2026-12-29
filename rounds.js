@@ -8,6 +8,17 @@ showRoundResult=p=>{roundNoTable(p);const panel=document.querySelector('#roundfx
  panel.insertAdjacentHTML('beforeend','<div class="mini">'+[...game.players].sort(rankPlayers).map(x=>`<div><span>${escapeHtml(x.pname??x.name)}</span><span>${x.pts==null?'':fa(x.pts)+' امتیاز | '}${fa(x.letters)} حرف</span></div>`).join('')+'</div>')};
 const lobbyNoRounds=lobbyPage;
 lobbyPage=s=>{lobbyNoRounds(s);const go=document.getElementById('go')||document.getElementById('back');if(!go||s.rounds===undefined)return;
- const label=n=>n?fa(n)+' راند':'تا آخرین نفر';
- go.insertAdjacentHTML('beforebegin',`<div class="section"><b>تعداد راند: ${label(s.rounds)}</b>${s.host?`<div class="rounds">${[0,3,5,10].map(n=>`<button class="pill ${n===s.rounds?'on':''}" data-rounds="${n}">${label(n)}</button>`).join('')}</div>`:''}</div>`);
- document.querySelectorAll('[data-rounds]').forEach(b=>b.onclick=()=>rpc('set_rounds',{r:net,n:+b.dataset.rounds}).then(refresh,e=>console.warn(e)))};
+ go.insertAdjacentHTML('beforebegin',roundsBox(s.rounds,s.host));
+ bindRounds(s.rounds,n=>rpc('set_rounds',{r:net,n}).then(refresh,e=>alert(e.message)))};
+//RB
+let botRounds=0;try{botRounds=+localStorage.getItem('vb-rounds')||0}catch(e){}
+const roundsBox=(n,edit)=>`<div class="section"><b>تعداد دور: ${n?fa(n):'تا آخرین نفر'}</b>${edit?`<div style="display:flex;gap:8px;justify-content:center;margin-top:8px"><button class="pill" id="rm">−</button><input class="field" id="rn" inputmode="numeric" maxlength="3" placeholder="عدد" value="${n||''}" style="width:90px;text-align:center"><button class="pill" id="rp">+</button></div><button class="pill" id="r0">تا آخرین نفر</button>`:''}</div>`;
+function bindRounds(n,set){const i=document.getElementById('rn');if(!i)return;const go=v=>set(Math.max(0,Math.min(999,v||0)));
+ i.onchange=()=>go(parseInt(i.value.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)),10));
+ document.getElementById('rm').onclick=()=>go(Math.max(1,n-1));document.getElementById('rp').onclick=()=>go(n+1);document.getElementById('r0').onclick=()=>go(0)}
+const botPageNoRounds=botPage;botPage=()=>{botPageNoRounds();const start=document.getElementById('start');if(!start)return;
+ const d=document.createElement('div');start.before(d);
+ const draw=()=>{d.innerHTML=roundsBox(botRounds,true);bindRounds(botRounds,v=>{botRounds=v;try{localStorage.setItem('vb-rounds',v)}catch(e){}setTimeout(draw)})};draw()};
+const dealNoLimit=dealRound;dealRound=()=>{if((typeof net==='undefined'||!net)&&game&&botRounds&&game.round>botRounds){game.round--;
+  endGame(game.players.filter(p=>!p.eliminated).sort((a,b)=>a.letters-b.letters||a.id-b.id)[0]);return}dealNoLimit()};
+//RE

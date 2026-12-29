@@ -1,0 +1,402 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>وقتی بیکاری | قاشق</title>
+<meta name="theme-color" content="#0b1830">
+<style>
+:root{color-scheme:dark;--bg:#061529;--fg:#eef6ff;--card:#0b2442;--blue:#2e7cc4;--gold:#ffc043;--orange:#d9500b;--muted:#a9bfd8;--green:#39c98a;--red:#f16b72}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 25%,#104477 0,#09284a 42%,#061529 82%);color:var(--fg);font-family:Vazirmatn,Tahoma,sans-serif;text-align:center}
+main{max-width:480px;margin:auto;padding:16px 15px 34px}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.box{border:2px solid var(--blue);border-radius:16px;background:rgba(11,36,66,.94);padding:9px 13px;margin:5px 0}
+button,input{font:inherit;border-radius:13px;border:2px solid var(--blue);background:#12335c;color:var(--fg);padding:11px 14px;margin:4px}button{cursor:pointer;transition:transform .12s,filter .12s,background .12s}button:active{transform:scale(.97);filter:brightness(1.15)}button:disabled{opacity:.42;cursor:not-allowed}
+.primary{width:100%;background:linear-gradient(135deg,#ed5b0b,#c93e08);border-color:#ffb26b;font-weight:800;padding:14px}.secondary{background:#12335c;border-color:#397eb7}.muted,.note{color:var(--muted);font-size:.88rem;line-height:1.8}
+.logo{font:800 2.8rem/1.2 system-ui,sans-serif;direction:ltr;text-shadow:0 4px 0 #155a96,0 0 18px #3ea6ff;margin:25px 0 15px}
+.hero{border:3px solid var(--gold);border-radius:24px;padding:22px 14px;margin:22px 0;background:radial-gradient(circle,#d9500b,#0d2b50);box-shadow:0 0 22px #ff8a1f}.hero b{display:block;font-size:2rem;margin:10px 0 18px}.hero .primary{width:82%}
+.lock{opacity:.55;justify-content:space-around;padding:12px 18px;min-height:78px}.lock small{color:var(--muted)}
+.iconbtn{width:54px;height:54px;font-size:1.2rem;padding:5px}.score{font-size:.98rem;padding:13px 10px;white-space:nowrap}.footer{margin-top:17px;align-items:center}.exit{background:#12335c;border-color:#7898b8}
+.section{border:2px solid var(--blue);border-radius:17px;background:rgba(11,36,66,.94);padding:15px;margin:13px 0}.section h2{margin:3px 0 12px;font-size:1.2rem}
+.choicegrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.choice{padding:17px 7px;min-height:125px;border-radius:17px}.choice span{display:block;font-size:2.1rem;margin-bottom:8px}.choice small{display:block;color:var(--muted);margin-top:5px}
+.counter{display:flex;justify-content:center;align-items:center;gap:18px;margin:13px}.counter button{font-size:1.35rem;width:46px;height:46px;padding:0}.count{font-size:1.5rem;font-weight:800}.field{width:min(100%,290px);text-align:center}
+.back{position:fixed;top:11px;right:11px;z-index:50;width:46px!important;height:46px;padding:0!important;margin:0!important;border-radius:50%;font-size:0;display:grid;place-items:center;color:#fff;background:radial-gradient(circle at 32% 25%,rgba(91,79,59,.88),rgba(19,22,28,.97) 70%);border:1px solid rgba(222,190,130,.42);box-shadow:0 4px 13px #0008,inset 0 1px 5px #ffffff26,inset 0 -3px 8px #0006;}
+.back::after{content:'→';font-family:Arial,sans-serif;font-size:2.1rem;font-weight:400;line-height:1;color:#fff;margin:-3px 1px 0 0}
+#app.has-back{padding-top:62px}
+.roomcode{font-size:2rem;letter-spacing:5px;color:var(--gold);direction:ltr;font-weight:800}
+.rule{text-align:right;padding:10px 12px;margin:8px 0;border-radius:12px;background:#12335c;line-height:1.8}
+.game-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:4px 0 10px}.pill{border:1px solid #397eb7;border-radius:30px;background:#0b2442;padding:7px 11px;font-size:.82rem}
+.table{border:2px solid #d79b38;border-radius:26px;padding:13px 10px 16px;background:radial-gradient(ellipse at center,#17613f,#0b3c36 56%,#092a34);box-shadow:inset 0 0 25px #0007,0 0 17px #e9a43c45;position:relative;overflow:hidden}
+.table:before{content:"";position:absolute;inset:7px;border:1px dashed #e6c27a65;border-radius:20px;pointer-events:none}
+.seats{display:grid;grid-template-columns:1fr 1fr;gap:9px;position:relative;z-index:1}
+.seat{border:1px solid #8cc9ad66;background:#092d32d9;border-radius:14px;padding:8px 5px;min-height:73px}
+.seat.active{border:2px solid var(--gold);box-shadow:0 0 12px #ffc04366;background:#19483b}
+.seat .name{font-weight:700;font-size:.88rem}.seat .status{font-size:.72rem;color:#c1dfd0;margin-top:3px}.seat.out{opacity:.4;filter:grayscale(1)}
+.center-table{position:relative;z-index:1;margin:13px auto 8px;padding:9px 5px;max-width:220px;border-radius:15px;background:#082a31a8;border:1px solid #7db79a55}
+.spoons{font-size:1.75rem;letter-spacing:4px;min-height:36px}.turnmsg{font-size:.83rem;color:#e5f4e9;min-height:26px}
+.hand-wrap{margin-top:14px}.hand{display:flex;direction:ltr;justify-content:center;gap:5px;flex-wrap:wrap;margin:10px 0}
+.playcard{width:58px;height:82px;padding:5px 2px;margin:0;border:2px solid #fff;border-radius:9px;background:linear-gradient(145deg,#fff,#e9edf4);color:#15263d;font-family:Georgia,serif;font-size:1.12rem;font-weight:800;box-shadow:0 3px 7px #0006;display:flex;flex-direction:column;justify-content:space-between;align-items:center}
+.playcard .suit{font-size:1.35rem}.playcard.red{color:#d82f4b}.playcard.selected{transform:translateY(-9px);outline:3px solid var(--gold);box-shadow:0 0 13px #ffc043aa}
+.playcard.backcard{background:repeating-linear-gradient(45deg,#123b70,#123b70 5px,#1c568e 5px,#1c568e 10px);color:white;border-color:#a9c8e8}
+.actionrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.actionrow button{margin:0}
+.timerbar{height:9px;background:#193957;border-radius:20px;overflow:hidden;margin:8px 0}.timerfill{height:100%;width:100%;background:linear-gradient(90deg,#35d28b,#ffc043,#ed5948);transition:width .1s linear}
+.timertext{font-weight:800;color:var(--gold)}.spoon-btn{width:100%;font-size:1.1rem;background:linear-gradient(135deg,#d94e0b,#a92c05);border:2px solid #ffc043;padding:13px;font-weight:800;box-shadow:0 0 15px #ff9a2c66}.spoon-btn.ready{animation:pulse .8s infinite alternate}@keyframes pulse{to{filter:brightness(1.4);box-shadow:0 0 22px #ffc043}}
+.log{max-height:105px;overflow:auto;text-align:right;font-size:.76rem;color:#b9cde0;line-height:1.7}.badgeletter{display:inline-flex;align-items:center;justify-content:center;border:1px solid #ffc043;border-radius:7px;width:25px;height:30px;margin:2px;color:#ffd36b;font-weight:800}
+.result{font-size:1.35rem;font-weight:800}.hidden{display:none!important}
+@media(max-width:360px){.playcard{width:51px;height:75px}.game-head{font-size:.85rem}.seat{min-height:66px}}
+@keyframes dealIn{from{opacity:0;transform:translateY(-70px) rotate(-18deg) scale(.6)}}.playcard.deal{animation:dealIn .42s ease-out backwards}
+.playcard.four{border-color:var(--gold);background:linear-gradient(145deg,#fff8d8,#ffe08a)}
+.fly{position:fixed;left:0;top:0;z-index:60;pointer-events:none;font-size:2rem}.fly.card{width:34px;height:48px;border-radius:6px;border:2px solid #a9c8e8;background:repeating-linear-gradient(45deg,#123b70 0 5px,#1c568e 5px 10px)}
+#roundfx{position:fixed;inset:0;z-index:40;display:grid;place-items:center;background:#030b17cc;padding:20px}
+#roundfx .panel{width:min(100%,340px);border:3px solid var(--gold);border-radius:24px;background:#0b2442;padding:22px 14px}#roundfx .big{font-size:3.4rem}#roundfx .badgeletter{width:40px;height:48px;font-size:1.4rem}
+@keyframes pop{from{transform:scale(2.6);opacity:0}}#roundfx .badgeletter.new{background:#d9500b;animation:pop .5s .25s backwards}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+#exitfx{position:fixed;inset:0;z-index:70;display:grid;place-items:center;background:#030b17d9;padding:20px}#exitfx .section{width:min(100%,340px)}
+
+body{--edge:#d8b45a;--felt:radial-gradient(ellipse,#1c7a50,#0c4a35 60%,#08301f);--rim:#6b3f1d;--face:#fffaf0;--ink:#1b2438;--redink:#c4213f;--deco:#b8933f;--back:repeating-conic-gradient(#8e1f2f 0 25%,#b63a45 0 50%) 0/10px 10px;--metal:#dfe6ee}
+body[data-theme=cafe]{--edge:#d99a4e;--felt:repeating-radial-gradient(circle,#0000 0 17px,#e8c48a1f 18px 20px),radial-gradient(ellipse,#9c3b24,#6e2418);--rim:#4a2712;--face:#f3e3bd;--ink:#123f4a;--redink:#9e2a14;--deco:#1c7c80;--back:repeating-radial-gradient(circle,#12606a 0 3px,#e8c48a 4px 5px,#12606a 6px 9px);--metal:#d98a55;background:radial-gradient(circle at 50% 15%,#8a5524,#3b2010 45%,#1b0e07)}
+body[data-theme=night]{--edge:#35e0ff;--felt:radial-gradient(ellipse,#27185c,#120a30 65%,#090618);--rim:#ff3fa4;--face:#151a35;--ink:#7ff0ff;--redink:#ff6fbd;--deco:#8b6bff;--back:repeating-linear-gradient(45deg,#151a35 0 5px,#ff3fa4 5px 6px);--metal:#7ff0ff;background:radial-gradient(circle at 50% 20%,#23114f,#070512 70%)}
+body[data-theme=cafe] :is(.section,.box,.pill,button:not(.playcard,.primary,.spoon-btn,.back)){background:#3f2412;border-color:#b87a38}
+body[data-theme=night] :is(.section,.box,.pill,button:not(.playcard,.primary,.spoon-btn,.back)){background:#120d2b;border-color:#6c4cff}
+body[data-theme=night] .primary{background:linear-gradient(135deg,#d6248a,#6c2cff);border-color:#35e0ff}
+.table{background:var(--felt);border:8px solid var(--rim);border-radius:90px/70px;box-shadow:inset 0 0 25px #0008,0 0 0 2px var(--edge),0 8px 20px #0008}
+.table:before{border-color:var(--edge);border-radius:80px/60px;opacity:.5}
+.seats{display:flex;flex-wrap:wrap;justify-content:center}.seat{width:31%;background:#0006;border-color:#fff3}.seat.active{background:#0009;border-color:var(--edge);box-shadow:0 0 14px var(--edge)}
+.seat .badgeletter{width:17px;height:22px;margin:1px;font-size:.75rem}
+.minis{display:flex;justify-content:center;direction:ltr;height:27px;margin:3px}.minis i{width:18px;height:26px;border-radius:4px;border:1px solid #fff9;background:var(--back);margin-left:-7px}
+.spoons{display:flex;justify-content:center;gap:4px;min-height:58px}.spoons svg{width:24px;height:58px;fill:var(--metal);filter:drop-shadow(0 3px 2px #0009)}.spoons svg.gone{opacity:.12}
+.hand{gap:0;padding:14px 0 8px;flex-wrap:nowrap}
+.playcard,.playcard.red,.playcard.four{position:relative;flex:none;width:62px;height:92px;margin:0 -2px;background:var(--face);color:var(--ink);border:1px solid var(--deco);display:block}
+.playcard.red{color:var(--redink)}.playcard.four{box-shadow:0 0 0 3px var(--gold),0 0 14px var(--gold)}
+.playcard::before{content:"";position:absolute;inset:4px;border:1px solid var(--deco);border-radius:5px;box-shadow:inset 0 0 0 2px var(--face),inset 0 0 0 3px var(--deco);opacity:.7}
+.playcard b,.playcard u{position:absolute;text-decoration:none;font-size:.82rem;line-height:.95;background:var(--face);padding:2px;z-index:1}.playcard b{top:3px;left:3px}.playcard u{bottom:3px;right:3px;transform:rotate(180deg)}
+.playcard em{position:absolute;inset:0;display:grid;place-content:center;font-style:normal;font-size:2rem;line-height:1}.playcard em small{font-size:.9rem}
+body[data-theme=night] .playcard{box-shadow:0 0 9px currentColor;border-color:currentColor}
+.playcard:nth-child(1){rotate:-9deg;translate:0 7px}.playcard:nth-child(2){rotate:-4deg;translate:0 2px}.playcard:nth-child(4){rotate:4deg;translate:0 2px}.playcard:nth-child(5){rotate:9deg;translate:0 7px}
+.themes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px 0}.themes button{margin:0;padding:10px 2px}.themes button.on{outline:3px solid var(--gold)}
+
+body.modern:not([data-theme]){background:radial-gradient(circle at 85% 0,#6d4aff55,transparent 45%),radial-gradient(circle at 0 60%,#00c2a844,transparent 45%),#0d0f1a}
+body.modern:not([data-theme]) :is(.box,.section,.choice,.rule,.hero){background:#ffffff0f;border:1px solid #ffffff1c;border-radius:24px;box-shadow:0 10px 30px #0005;}
+body.modern:not([data-theme]) :is(button,input):not(.back){background:#ffffff14;border:1px solid #ffffff22;border-radius:18px}
+body.modern:not([data-theme]) .primary{background:linear-gradient(135deg,#7c5cff,#e0488b);border:0;box-shadow:0 8px 22px #7c5cff55}
+body.modern:not([data-theme]) .hero{background:linear-gradient(160deg,#7c5cff38,#ffffff0a)}
+body.modern:not([data-theme]) .logo{text-shadow:none;background:linear-gradient(90deg,#8ff5e4,#b7a4ff,#ff9ac4);-webkit-background-clip:text;background-clip:text;color:transparent}
+body.modern:not([data-theme]) .iconbtn{border-radius:50%}
+body.modern:not([data-theme]) .themes button.on{outline:2px solid #b7a4ff;background:#7c5cff55}
+body.modern .back{background:#ffffff1a;border:1px solid #ffffff33;border-radius:16px;box-shadow:0 8px 22px #0006}
+body.modern #exitfx .section{background:#17152bf2;border:1px solid #ffffff24;border-radius:26px;box-shadow:0 18px 45px #000a}
+body.modern #exitfx button{border-radius:18px;border:1px solid #ffffff22;background:#ffffff14}
+body.modern #exitfx .primary{background:linear-gradient(135deg,#7c5cff,#e0488b);border:0}
+@keyframes enter{from{opacity:0;transform:translateY(18px)}}#app.enter>:not(.back){animation:enter .35s ease-out backwards}
+@keyframes float{50%{translate:0 -10px;rotate:8deg}}.hero>div:first-child:not(.muted){animation:float 2.4s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 22px 4px var(--edge)}}.seat.active{animation:glow 1s infinite}
+@keyframes wobble{25%{rotate:-14deg}75%{rotate:14deg}}.table.race .spoons svg:not(.gone){animation:wobble .3s infinite}
+@keyframes shake{20%,60%{translate:-7px 0}40%,80%{translate:7px 0}}.table.shake{animation:shake .4s}
+@keyframes drop{from{opacity:0;translate:0 -45px;rotate:180deg}}.table.newround .spoons svg{animation:drop .5s ease-out backwards}
+.confetti{position:fixed;top:-12px;width:9px;height:15px;z-index:80;pointer-events:none;animation:fall 2.6s ease-in forwards}@keyframes fall{to{translate:0 105vh;rotate:720deg}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}.confetti{display:none}}
+.liquid{position:fixed;top:-8vh;bottom:-8vh;left:0;width:75vw;z-index:90;pointer-events:none;border:3px solid #ffffffb0;background:linear-gradient(115deg,#ffffffaa,#ffffff30 25%,#8ff5e455 50%,#b7a4ff66 70%,#ffffff99);border-radius:40%;animation:liquid .85s cubic-bezier(.45,.05,.55,.95) both;will-change:transform}
+@keyframes liquid{from{transform:translateX(-110vw) scaleX(.6);border-radius:30% 50% 50% 30%}50%{transform:translateX(12vw) scaleX(1.15)}to{transform:translateX(140vw) scaleX(.6);border-radius:50% 30% 30% 50%}}
+.liquid.rev{animation-direction:reverse}
+@keyframes morph{from{opacity:0;transform:scale(.88) translateY(24px)}60%{transform:scale(1.02)}}#app.liquid-in>:not(.back){animation:morph .5s .3s ease-out backwards}
+@media(prefers-reduced-motion:reduce){.liquid{display:none}}
+@keyframes drift{to{background-position:100% 40%,0 70%,60% 0,0 0}}
+body.glass.modern:not([data-theme]){background:radial-gradient(circle at 30% 30%,#ff5fa2aa,transparent 40%),radial-gradient(circle at 70% 60%,#2fd8ffaa,transparent 42%),radial-gradient(circle at 40% 85%,#8b5cffbb,transparent 45%),#101433;background-size:170% 170%,180% 180%,160% 160%,auto}
+body.glass.modern:not([data-theme]) :is(.box,.section,.choice,.rule,.hero,button:not(.back),input),body.glass #exitfx .section,body.glass .back,body.glass #exitfx button{background:linear-gradient(135deg,#ffffff40,#ffffff0d 45%,#ffffff1f);border:1px solid #ffffff55;box-shadow:inset 1px 1px 1px #ffffffaa,inset -1px -1px 2px #ffffff40,inset 0 0 18px #ffffff1c,0 10px 28px #0004;}
+body.glass.modern:not([data-theme]) :is(.box,.section,.hero,.choice){border-radius:32px}
+body.glass.modern:not([data-theme]) button:not(.back),body.glass.modern:not([data-theme]) input{border-radius:40px}
+body.glass.modern:not([data-theme]) .primary{background:linear-gradient(135deg,#ffffff66,#8b5cff66 45%,#ff5fa288)}
+body.glass .back{border-radius:50%}
+@keyframes jelly{35%{scale:1.12 .88}65%{scale:.95 1.06}}body.glass button:active{animation:jelly .4s}
+
+/* bigger spoon area */
+.table .center-table{width:100%;box-sizing:border-box;padding:18px 8px}
+.table .spoons{min-height:100px;gap:6px;align-items:center}
+.table .spoons svg{width:40px;height:96px;flex:0 1 40px;min-width:0}
+.table .spoons.tap{gap:8px;padding:8px 0;min-height:120px}
+.table .spoons.tap svg:not(.gone){width:50px;height:112px;flex-basis:50px}
+.spoonhint{font-size:1.05rem}
+
+/* layout fixes */
+#app.has-back:has(.table){padding-top:68px}
+.seat .badgeletter{width:15px;height:21px;margin:0 1px;padding:0}
+.table .seats{width:100%;box-sizing:border-box}
+.seat{padding-left:2px;padding-right:2px;box-sizing:border-box}
+.seat .badgeletter{width:13px;margin:0 .5px;border-radius:5px;font-size:.7rem}
+
+/* look */
+.av{width:34px;height:34px;border-radius:50%;object-fit:cover;display:inline-grid;place-items:center;font-size:1.5rem;background:#ffffff22;border:2px solid var(--gold);vertical-align:middle;margin:0 auto}
+.seatrow{display:flex;justify-content:center;gap:6px;width:100%}.seatrow .seat{width:31%}
+.table{display:flex;flex-direction:column;gap:8px;border-radius:90px!important;padding-top:22px!important;padding-bottom:22px!important}
+.logo{font-size:2.2rem!important}#play{font-size:1.3rem;padding:16px}
+#prof{position:fixed;inset:0;z-index:80;background:#030b17dd;display:grid;place-items:center;padding:16px}
+#prof .panel{width:min(100%,340px);background:#0b2442;border:2px solid var(--gold);border-radius:24px;padding:18px;text-align:center}
+#prof #pnow .av{width:80px;height:80px;font-size:3.4rem;margin:12px}
+.emos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.emos button{font-size:1.6rem;padding:6px;margin:0}
+.gal{display:block;margin:10px 0;padding:12px;border:1px solid #fff5;border-radius:14px}
+.cup{display:flex;flex-direction:column;align-items:center;font-size:3rem;animation:cup .8s cubic-bezier(.2,2,.4,1) both}.cup .av{width:90px;height:90px;font-size:3.6rem}
+@keyframes cup{from{scale:0;rotate:-30deg}}
+</style></head>
+<body><main id="app"></main>
+<script>
+
+const app=document.getElementById('app');let net=null;
+const SUITS=[{s:'♠',red:false},{s:'♥',red:true},{s:'♦',red:true},{s:'♣',red:false}];
+const RANKS=['2','3','4','5','6','7','8','9','10','J','Q','K','A'];
+const LETTERS=Array.from('قاشق');
+let score=0,best=0,players=4,roomCode='',playerName='بازیکن',game=null,turnInterval=null,turnTimeout=null,botTimeout=null,spoonTimeouts=[],roundTimeout=null,selectedCard=-1;
+try{const saved=JSON.parse(localStorage.getItem('vb-full-game')||'{}');score=saved.one?saved.score||0:Math.round((saved.score||0)/10);best=saved.one?saved.best||0:Math.round((saved.best||0)/10);playerName=saved.name||playerName}catch(e){}
+let muted=false,audio=null;try{muted=localStorage.getItem('vb-mute')==='1'}catch(e){}
+document.addEventListener('pointerdown',()=>{try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume()}catch(e){}});
+const SOUNDS={pass:[[320,0,.06]],turn:[[660,0,.1],[880,.09,.14]],spoon:[[1500,0,.09],[2100,.05,.18]],lose:[[330,0,.18],[247,.17,.2],[165,.36,.35]],win:[[523,0,.14],[659,.13,.14],[784,.26,.14],[1047,.39,.4]]};
+function sound(name){if(muted||!audio)return;SOUNDS[name].forEach(([f,at,len])=>{const o=audio.createOscillator(),g=audio.createGain(),t=audio.currentTime+at;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g).connect(audio.destination);o.start(t);o.stop(t+len)})}
+function buzz(p){if(!muted&&navigator.vibrate)navigator.vibrate(p)}
+function rectOf(q){const el=document.querySelector(q);return el?el.getBoundingClientRect():null}
+function fly(a,b,cls,text){if(!a||!b||matchMedia('(prefers-reduced-motion:reduce)').matches)return;const el=document.createElement('div');el.className='fly '+cls;el.innerHTML=text||'';if(text)el.classList.add('spoons');document.body.appendChild(el);if(!el.animate){el.remove();return}const at=r=>`translate(${r.left+r.width/2-18}px,${r.top+r.height/2-24}px)`;el.animate([{transform:at(a)+' rotate(0deg)'},{transform:at(b)+' rotate(360deg)'}],{duration:420,easing:'ease-in-out'}).onfinish=()=>el.remove()}
+function showRoundResult(p){const box=document.createElement('div');box.id='roundfx';const out=p.letters>=LETTERS.length;box.innerHTML=`<div class="panel"><div class="big">${out?'💥':p.isHuman?'😬':'🥄'}</div><div class="result">${p.isHuman?'تو قاشق نگرفتی!':escapeHtml(p.name)+' قاشق نگرفت!'}</div><div style="margin:14px 0">${LETTERS.map((l,i)=>`<span class="badgeletter ${i===p.letters-1?'new':''}">${i<p.letters?l:'·'}</span>`).join('')}</div><div class="note">${out?'کلمه کامل شد و از بازی حذف شد.':'تا چند لحظه دیگه ادامه می‌دیم…'}</div></div>`;document.body.appendChild(box)}
+const THEMES={classic:'🃏 کلاسیک',cafe:'🫖 قهوه‌خونه',night:'🌙 شب'};let theme='classic';try{theme=localStorage.getItem('vb-theme')||theme}catch(e){}
+function themeMarkup(){return `<div class="section"><b>طرح میز</b><div class="themes">${Object.entries(THEMES).map(([k,v])=>`<button data-t="${k}" class="${k===theme?'on':''}">${v}</button>`).join('')}</div></div>`}
+function bindThemes(){document.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{theme=b.dataset.t;try{localStorage.setItem('vb-theme',theme)}catch(e){}document.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x===b))})}
+const SPOON=gone=>`<svg class="${gone?'gone':''}" viewBox="0 0 24 60"><ellipse cx="12" cy="14" rx="10" ry="13"/><path d="M10 25h4l2 30q-4 7-8 0z"/></svg>`;
+const SKIN='<circle cx="20" cy="22" r="8" fill="#f1c9a0"/><path d="M16 21h2M22 21h2" stroke="#222" stroke-width="1.6"/>';
+const COURT={K:'<path d="M5 50q1-18 15-18t15 18z" fill="#9e2a2a"/>'+SKIN+'<path d="M13 24q7 15 14 0-7 5-14 0z" fill="#3a2417"/><path d="M11 15V3l5 5 4-7 4 7 5-5v12z" fill="#e8b12f"/>',
+Q:'<path d="M9 34Q6 8 20 9t11 25z" fill="#1c7c80"/><path d="M5 50q1-17 15-17t15 17z" fill="#1c7c80"/>'+SKIN+'<path d="M17 26q3 2 6 0" stroke="#b3243b" fill="none"/><path d="M13 14l3-6 4 4 4-4 3 6z" fill="#e8b12f"/>',
+J:'<path d="M5 50q1-18 15-18t15 18z" fill="#2b5c9e"/>'+SKIN+'<path d="M11 17q0-13 9-14t9 14z" fill="#8a8f98"/><path d="M11 17h18M34 6v44" stroke="#6b4a22" stroke-width="2"/><path d="M34 1l3 8h-6z" fill="#8a8f98"/>'};
+let ui='modern';try{ui=localStorage.getItem('vb-ui')||ui}catch(e){}document.body.classList.toggle('modern',ui!=='simple');document.body.classList.toggle('glass',ui==='liquid');
+const UIS={simple:'ساده',modern:'مدرن',liquid:'لیکویید'};
+function uiMarkup(){return `<div class="section"><b>حالت UI</b><div class="themes">${Object.entries(UIS).map(([k,v])=>`<button data-u="${k}" class="${k===ui?'on':''}">${v}</button>`).join('')}</div></div>`}
+function bindUi(){document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{ui=b.dataset.u;document.body.classList.toggle('modern',ui!=='simple');document.body.classList.toggle('glass',ui==='liquid');try{localStorage.setItem('vb-ui',ui)}catch(e){}document.querySelectorAll('[data-u]').forEach(x=>x.classList.toggle('on',x===b))})}
+const fa=n=>Number(n).toLocaleString('fa-IR');
+function save(){try{localStorage.setItem('vb-full-game',JSON.stringify({one:1,score,best,name:playerName}))}catch(e){}}
+function frame(content){app.innerHTML=content;if(content.includes('class="table"'))document.body.dataset.theme=theme;else delete document.body.dataset.theme;app.classList.toggle('has-back',content.includes('class="back"'));window.scrollTo(0,0)}
+function back(fn){const b=document.getElementById('back');if(b)b.onclick=fn}
+function clearTimers(){clearInterval(turnInterval);clearTimeout(turnTimeout);clearTimeout(botTimeout);clearTimeout(roundTimeout);spoonTimeouts.forEach(clearTimeout);spoonTimeouts=[];document.getElementById('roundfx')?.remove()}
+function menu(){
+ clearTimers();game=null;
+ frame(`<div class="row"><div style="display:flex;gap:5px"><button class="iconbtn" id="info">ℹ️</button><button class="iconbtn" id="settings">⚙️</button></div><div class="box score">⭐ امتیاز شما: ${fa(score)}</div></div>
+ <div style="font-size:3rem;margin-top:20px">🎮</div><div class="logo">Mini Games</div><div class="box" style="font-size:1.1rem">⭐ بازی ( وقتی بیکاری ) ⭐</div>
+ <div class="hero"><div style="font-size:5rem">🥄</div><b>قاشق</b><button class="primary" id="play">▶️ شروع بازی</button></div>
+ ${[1,2,3].map(()=>'<div class="box row lock"><span>بازی بعدی<br><small>به‌زودی...</small></span><span>🔒</span></div>').join('')}
+ <div class="row footer"><div class="box score">🏆 بهترین امتیاز: ${fa(best)}</div><button class="exit" id="exit">🚪 خروج</button></div>`);
+ document.getElementById('play').onclick=modePage;document.getElementById('info').onclick=creatorsPage;document.getElementById('settings').onclick=settingsPage;
+ document.getElementById('exit').onclick=()=>{frame('<div class="hero"><b>خروج از بازی</b><p class="muted">برای برگشت به بازی دکمه زیر را بزن.</p><button class="primary" id="again">بازگشت به منو</button></div>');document.getElementById('again').onclick=menu};
+}
+function modePage(){frame(`<div class="hero"><div style="font-size:3rem">🥄</div><b>بازی قاشق</b><div class="muted">حالت بازی را انتخاب کن</div></div><div class="choicegrid"><button class="choice" id="bot"><span>🤖</span><b>بازی با بات</b><small>بازی آفلاین</small></button><button class="choice" id="virtual"><span>🌐</span><b>بازی مجازی</b><small>ساخت یا ورود به اتاق</small></button></div><button class="back" id="back" aria-label="بازگشت"></button>`);
+ document.getElementById('bot').onclick=botPage;document.getElementById('virtual').onclick=virtualPage;back(menu)}
+function counterMarkup(){return `<div class="counter"><button id="minus">−</button><span class="count" id="count">${fa(players)}</span><button id="plus">+</button></div><div class="muted">۲ تا ۶ نفر (با احتساب خودت)</div>`}
+function bindCounter(){document.getElementById('minus').onclick=()=>{players=Math.max(2,players-1);document.getElementById('count').textContent=fa(players)};document.getElementById('plus').onclick=()=>{players=Math.min(6,players+1);document.getElementById('count').textContent=fa(players)}}
+function botPage(){frame(`<div class="hero"><div style="font-size:2.5rem">🤖</div><b>بازی با بات</b><div class="muted">تعداد بازیکنان را انتخاب کن</div></div><div class="section"><div style="font-weight:800">تعداد بازیکنان</div>${counterMarkup()}</div>${themeMarkup()}<button class="primary" id="start">شروع بازی</button><button class="back" id="back" aria-label="بازگشت"></button>`);
+ bindCounter();bindThemes();document.getElementById('start').onclick=startGame;back(modePage)}
+function virtualPage(){frame(`<div class="hero"><div style="font-size:2.5rem">🌐</div><b>بازی مجازی</b><div class="muted">ساخت اتاق یا ورود با کد</div></div><div class="section"><h2>ساخت اتاق</h2><div class="muted">تعداد بازیکنان اتاق</div>${counterMarkup()}${themeMarkup()}<button class="primary" id="create">ساخت اتاق</button><div id="created"></div></div><div class="section"><h2>ورود به اتاق</h2><div class="muted">کد اتاق را وارد کن</div><input class="field" id="joincode" maxlength="5" inputmode="numeric" placeholder="کد ۵ رقمی"><button class="primary" id="join">ورود به اتاق</button><div id="joinmsg" class="note"></div><div class="note">اتصال آنلاین در این نسخه فعال نیست.</div></div><button class="back" id="back" aria-label="بازگشت"></button>`);
+ bindCounter();bindThemes();document.getElementById('create').onclick=()=>{roomCode=String(10000+Math.floor(Math.random()*90000));document.getElementById('created').innerHTML=`<div style="margin-top:14px;border-top:1px solid #2e5278;padding-top:12px"><div class="muted">کد اتاق شما</div><div class="roomcode">${roomCode}</div><div class="note">این کد نمایشی است و هنوز بازیکن دیگری نمی‌تواند متصل شود.</div><div class="muted">ظرفیت: ${fa(players)} نفر، طرح میز: ${THEMES[theme]}</div></div>`};
+ document.getElementById('join').onclick=()=>{const v=document.getElementById('joincode').value.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d));document.getElementById('joinmsg').textContent=/^\d{5}$/.test(v)?'کد وارد شد؛ اتصال آنلاین در نسخه بعد فعال می‌شود.':'کد اتاق باید ۵ رقم باشد.'};back(modePage)}
+function settingsPage(){frame(`<div class="hero"><b>تنظیمات</b></div><div class="section">نام بازیکن<br><input class="field" id="name" maxlength="14" value="${escapeHtml(playerName)}"><button class="primary" id="save">ذخیره</button></div>${uiMarkup()}<button class="back" id="back" aria-label="بازگشت"></button>`);bindUi();document.getElementById('save').onclick=()=>{playerName=document.getElementById('name').value.trim()||'بازیکن';save();menu()};back(menu)}
+function escapeHtml(v){return String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+const RULES=[
+'بازی با ۲ تا ۶ نفر و یک دسته ۵۲تایی ورق انجام می‌شود.',
+'به هر بازیکن ۴ کارت داده می‌شود و تعداد قاشق‌ها همیشه یکی کمتر از تعداد بازیکنان است.',
+'در هر نوبت، بازیکن یک کارت دریافت می‌کند و باید یکی از ۵ کارت خود را به نفر بعدی رد کند.',
+'نوبت هر بازیکن ۵ ثانیه است. اگر در زمان تعیین‌شده کارتی انتخاب نکند، بازی به‌صورت خودکار یک کارت را برایش رد می‌کند.',
+'بازیکنان باید تلاش کنند ۴ کارت هم‌عدد جمع کنند؛ مثلاً چهار کارت ۷.',
+'هر بازیکنی که چهار کارت هم‌عدد داشته باشد، می‌تواند قاشق را بردارد. به‌محض برداشتن اولین قاشق، مرحله رقابت برای قاشق شروع می‌شود.',
+'بقیه بازیکنان نیز باید سریع قاشق بردارند. چون قاشق‌ها یکی کمتر از بازیکنان است، یک نفر بدون قاشق می‌ماند.',
+'بازیکنی که قاشق نگیرد یک حرف از کلمه «قاشق» دریافت می‌کند.',
+'هر بازیکنی که تمام حروف «قاشق» را جمع کند از بازی حذف می‌شود.',
+'پس از هر دور، کارت‌ها دوباره پخش می‌شوند. آخرین بازیکن باقی‌مانده برنده است.'
+];
+function creatorsPage(){frame(`<div class="hero"><div style="font-size:1.2rem">سازنده‌ها</div><b style="font-size:2.5rem;margin:10px 0 0">Claude و کیارش</b></div><button id="gamerules" style="margin-top:18px;padding:14px 22px">📖 قوانین بازی</button><button class="back" id="back" aria-label="بازگشت"></button>`);document.getElementById('gamerules').onclick=rulesGamesPage;back(menu)}
+function rulesGamesPage(){frame(`<h1 style="margin:22px 0 28px">قوانین بازی‌ها</h1><div class="hero"><div style="font-size:2rem;font-weight:800;margin:8px 0 18px">قاشق 🥄</div><button class="primary" id="readspoon">خواندن قوانین</button></div>${[1,2].map(()=>'<div class="box row lock"><span>بازی بعدی<br><small>به‌زودی...</small></span><span>🔒</span></div>').join('')}<button class="back" id="back" aria-label="بازگشت"></button>`);document.getElementById('readspoon').onclick=rulesPage;back(creatorsPage)}
+function rulesPage(){frame(`<h1 style="margin:22px 0 24px">قوانین بازی قاشق 🥄</h1><div class="section">${RULES.map((r,i)=>`<div class="rule">${fa(i+1)}. ${r}</div>`).join('')}</div><div class="muted">سازنده: کیارش</div><button class="back" id="back" aria-label="بازگشت"></button>`);back(rulesGamesPage)}
+function shuffledDeck(){let d=[];for(const suit of SUITS)for(const rank of RANKS)d.push({rank,suit:suit.s,red:suit.red,id:rank+suit.s});for(let i=d.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]]}return d}
+function startGame(){clearTimers();const n=players;game={players:[{id:0,name:playerName,isHuman:true,hand:[],letters:0,points:0,eliminated:false},...Array.from({length:n-1},(_,i)=>({id:i+1,name:['آراد','رها','پارسا','نیما','سارا'][i],isHuman:false,hand:[],letters:0,points:0,eliminated:false}))],round:1,deck:[],discard:[],spoons:[],activeIndex:0,pending:null,phase:'turn',deadline:0,log:[],roundStarter:null,spoonTaken:[],selected:-1,roundEnding:false};dealRound()}
+function dealRound(){clearTimers();if(!game)return;const alive=game.players.filter(p=>!p.eliminated);if(alive.length<=1){endGame(alive[0]);return}
+ game.deck=shuffledDeck();game.discard=[];alive.forEach(p=>{p.hand=[];for(let i=0;i<4;i++)p.hand.push(drawCard())});game.spoons=Array(alive.length-1).fill(false);game.activeIndex=0;game.pending=null;game.phase='turn';game.spoonTaken=[];game.roundEnding=false;game.latePenalty=false;game.seen=new Set();game.log.unshift(`دور ${fa(game.round)} شروع شد.`);setActiveTurn()}
+function drawCard(){if(!game.deck.length){if(game.discard.length){game.deck=game.discard.splice(0);for(let i=game.deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[game.deck[i],game.deck[j]]=[game.deck[j],game.deck[i]]}}else game.deck=shuffledDeck()}return game.deck.pop()}
+function alivePlayers(){return game.players.filter(p=>!p.eliminated)}
+function currentPlayer(){return alivePlayers()[game.activeIndex]}
+function hasFour(p){const counts={};for(const c of p.hand)counts[c.rank]=(counts[c.rank]||0)+1;return Object.keys(counts).some(k=>counts[k]>=4)}
+function startTurnClock(ms=5000){clearInterval(turnInterval);clearTimeout(turnTimeout);game.deadline=Date.now()+ms;turnInterval=setInterval(()=>{const el=document.getElementById('timer');const fill=document.getElementById('timerfill');if(!el||!game)return;const left=Math.max(0,game.deadline-Date.now());el.textContent=(left/1000).toFixed(1)+' ثانیه';if(fill)fill.style.width=(left/5000*100)+'%';},100);turnTimeout=setTimeout(()=>{if(game&&game.phase==='turn'&&currentPlayer()?.isHuman)autoHumanPass()},ms)}
+function setActiveTurn(){if(!game||game.phase!=='turn')return;const p=currentPlayer();if(!p){finishRound();return}
+ if(game.activeIndex===0){if(game.pending){game.discard.push(game.pending);game.pending=null}p.hand.push(drawCard())}else if(game.pending){p.hand.push(game.pending);game.pending=null}else{p.hand.push(drawCard())}
+ if(hasFour(p)){if(p.isHuman){game.log.unshift('چهار کارت هم‌عدد داری! قاشق را بردار.');renderGame();startTurnClock();return}else{renderGame();botTimeout=setTimeout(()=>{if(game&&game.phase==='turn')beginSpoonRace(p)},650);return}}
+ if(p.isHuman){game.selected=-1;renderGame();startTurnClock();sound('turn')}else{renderGame();clearTimeout(botTimeout);botTimeout=setTimeout(()=>botPass(p),850+Math.random()*650);startTurnClock()}
+}
+function chooseBotCard(p){let counts={};p.hand.forEach(c=>counts[c.rank]=(counts[c.rank]||0)+1);let bestIndex=0,bestValue=Infinity;for(let i=0;i<p.hand.length;i++){const value=counts[p.hand[i].rank]+Math.random()*.25;if(value<bestValue){bestValue=value;bestIndex=i}}return bestIndex}
+function passCard(p,index,automatic=false){if(!game||game.phase!=='turn'||p!==currentPlayer())return;clearInterval(turnInterval);clearTimeout(turnTimeout);clearTimeout(botTimeout);const card=p.hand.splice(index,1)[0];if(!card)return;const fromSeat=rectOf(`[data-seat="${p.id}"]`);sound('pass');
+ const alive=alivePlayers();const last=game.activeIndex===alive.length-1;if(last){game.discard.push(card);game.pending=null;game.log.unshift(`${p.name} یک کارت را کنار گذاشت.`)}else{game.pending=card;game.log.unshift(`${p.name} کارت را رد کرد.`)}
+ game.activeIndex=(game.activeIndex+1)%alive.length;game.selected=-1;
+ const next=currentPlayer();if(!last&&next&&hasFour(next)){if(next.isHuman){game.log.unshift('چهار کارت هم‌عدد داری؛ قاشق را بردار!');setActiveTurn();return}else{setActiveTurn();return}}
+ setActiveTurn();fly(fromSeat,rectOf(last?'.center-table':`[data-seat="${next.id}"]`),'card')
+}
+function botPass(p){if(!game||game.phase!=='turn'||p!==currentPlayer())return;if(hasFour(p)){beginSpoonRace(p);return}passCard(p,chooseBotCard(p),true)}
+function autoHumanPass(){if(!game||game.phase!=='turn')return;const p=currentPlayer();if(!p?.isHuman)return;passCard(p,chooseBotCard(p),true);if(game&&game.phase==='turn'){game.log.unshift('زمان تمام شد؛ کارت به‌صورت خودکار رد شد.');renderGame()}}
+function beginSpoonRace(starter){if(!game||game.phase!=='turn')return;clearInterval(turnInterval);clearTimeout(turnTimeout);clearTimeout(botTimeout);game.phase='spoons';game.roundStarter=starter.id;game.spoonTaken=[];game.log.unshift(`${starter.name} قاشق را برداشت!`);buzz([120,60,120]);takeSpoon(starter);renderGame();
+ const alive=alivePlayers();alive.filter(p=>!p.isHuman&&p.id!==starter.id).forEach(p=>{const t=setTimeout(()=>{if(game&&game.phase==='spoons'&&!p.eliminated)takeSpoon(p)},450+Math.random()*1250);spoonTimeouts.push(t)});
+ roundTimeout=setTimeout(()=>finishRound(),5200)}
+function takeSpoon(p){
+ if(!game||game.phase!=='spoons'||p.eliminated||game.spoonTaken.includes(p.id))return false;
+ const free=game.spoons.findIndex(x=>!x);
+ if(free<0){
+   if(p.isHuman&&!game.latePenalty){game.latePenalty=true;score-=1;save();game.log.unshift('قاشقی باقی نمانده بود؛ ۱ امتیاز جریمه شدی.');renderGame()}
+   return false;
+ }
+ game.spoons[free]=true;game.spoonTaken.push(p.id);
+ if(p.isHuman){
+   if(hasFour(p)){score+=1;game.log.unshift('قاشق را درست گرفتی؛ ۱ امتیاز مثبت!')}
+      best=Math.max(best,score);save();
+ }
+ game.log.unshift(`${p.name} قاشق گرفت.`);const fromSpoons=rectOf('.spoons');renderGame();fly(fromSpoons,rectOf(`[data-seat="${p.id}"]`),'',SPOON(false));sound('spoon');
+ if(game.spoonTaken.length>=game.spoons.length){clearTimeout(roundTimeout);roundTimeout=setTimeout(()=>finishRound(),450)}
+ return true;
+}
+function finishRound(){if(!game||game.phase!=='spoons'||game.roundEnding)return;game.roundEnding=true;clearTimeout(roundTimeout);spoonTimeouts.forEach(clearTimeout);const missed=alivePlayers().find(p=>!game.spoonTaken.includes(p.id));if(missed){missed.letters=Math.min(LETTERS.length,missed.letters+1);game.log.unshift(`${missed.name} قاشق نگرفت و حرف ${LETTERS[missed.letters-1]} را گرفت.`)}
+ game.phase='roundEnd';renderGame();if(missed){showRoundResult(missed);if(missed.isHuman){sound('lose');buzz(350)}}game.next=()=>{if(!game)return;if(missed&&missed.letters>=LETTERS.length){missed.eliminated=true;game.log.unshift(`${missed.name} از بازی حذف شد.`)}const alive=alivePlayers();if(alive.length<=1){endGame(alive[0]);return}game.round++;dealRound()};roundTimeout=setTimeout(game.next,3000)}
+function endGame(winner){clearTimers();if(winner?.isHuman){score+=3;best=Math.max(best,score);save()}game.phase='ended';renderGame();sound(winner?.isHuman?'win':'lose');const b=document.getElementById('againGame');if(b)b.onclick=()=>{game=null;botPage()};const m=document.getElementById('mainMenu');if(m)m.onclick=menu}
+function cardHTML(c,i,selected){const isNew=!game.seen.has(c.id),order=isNew?game.fresh++:0;game.seen.add(c.id);const four=game.players[0].hand.filter(x=>x.rank===c.rank).length>=4;return `<button style="animation-delay:${order*90}ms" class="playcard ${isNew?'deal':''} ${four?'four':''} ${c.red?'red':''} ${selected?'selected':''}" data-card="${i}" aria-label="کارت ${c.rank}${c.suit}"><b>${c.rank}<br>${c.suit}</b><em>${COURT[c.rank]?'<svg viewBox="0 0 40 50" width="36" height="46">'+COURT[c.rank]+'</svg>':c.suit}</em><u>${c.rank}<br>${c.suit}</u></button>`}
+function renderGame(){if(!game)return;const scrollPos=window.scrollY;const alive=alivePlayers(),p=currentPlayer(),human=game.players[0],isHumanTurn=game.phase==='turn'&&p?.isHuman,canSpoon=game.phase==='spoons'&&!human.eliminated&&!game.spoonTaken.includes(0)&&game.spoons.some(x=>!x);
+ let status=game.phase==='turn'?(p?.isHuman?'نوبت توست؛ یک کارت برای رد کردن انتخاب کن.':`نوبت ${p?.name||'بات'} است.`):game.phase==='spoons'?'قاشق‌ها را سریع بردار!':game.phase==='roundEnd'?'پایان این دور!':'بازی تمام شد.';
+ const seats=game.players.map(pl=>`<div data-seat="${pl.id}" class="seat ${p&&pl.id===p.id&&game.phase==='turn'?'active':''} ${pl.eliminated?'out':''}"><div class="name">${pl.isHuman?'⭐ ':net?'👤 ':'🤖 '}${escapeHtml(pl.name)}</div><div class="status">${pl.eliminated?'حذف شده':pl.isHuman?'بازیکن تو':`۴ کارت در دست`}</div><div class="minis">${pl.eliminated||pl.isHuman?'':'<i></i>'.repeat(4)}</div><div>${Array.from({length:LETTERS.length},(_,i)=>`<span class="badgeletter">${pl.letters>i?LETTERS[i]:'·'}</span>`).join('')}</div></div>`).join('');
+ game.fresh=0;let hand=human.eliminated?'<span class="muted">از بازی حذف شده‌ای.</span>':human.hand.map((c,i)=>cardHTML(c,i,game.selected===i)).join('');
+ frame(`<div class="game-head"><span class="pill">دور ${fa(game.round)}</span><span class="pill">⭐ ${fa(score)} امتیاز</span><span class="pill">بازیکنان: ${fa(alive.length)}</span><button class="pill" id="mute" aria-label="صدا">${muted?'🔇':'🔊'}</button></div>
+ <div class="table"><div class="seats">${seats}</div><div class="center-table"><div class="muted">قاشق‌های وسط میز</div><div class="spoons">${game.spoons.map(SPOON).join('')}</div><div class="turnmsg">${status}</div></div></div>
+ <div class="section hand-wrap"><div class="row"><b>کارت‌های تو</b><span class="timertext" id="timer">${game.phase==='turn'?'۵.۰ ثانیه':'—'}</span></div><div class="timerbar"><div class="timerfill" id="timerfill" style="width:${game.phase==='turn'?'100':'0'}%"></div></div><div class="hand">${hand||'<span class="muted">کارت‌ها پس از شروع دور پخش می‌شوند.</span>'}</div>
+ ${isHumanTurn?`<button class="primary" id="pass" ${game.selected<0?'disabled':''}>رد کردن کارت انتخاب‌شده</button>`:game.phase==='turn'?'<div class="muted">منتظر نوبت بعدی بمان…</div>':''}
+ ${game.phase==='turn'&&hasFour(human)?'<button class="spoon-btn ready" id="takeNow">🥄 چهار کارت هم‌عدد دارم؛ قاشق!</button>':''}
+ ${game.phase==='spoons'&&!human.eliminated&&!game.spoonTaken.includes(0)?`<button class="spoon-btn ${canSpoon?'ready':''}" id="takeSpoon">🥄 تلاش برای برداشتن قاشق</button><div class="note">اگر دیر برسی و قاشقی نمانده باشد، ۱ امتیاز جریمه می‌شوی.</div>`:''}
+ ${game.phase==='roundEnd'?`<div class="result">این دور تمام شد</div><div class="note">دور بعدی تا چند لحظه دیگر شروع می‌شود…</div>`:''}
+ ${game.phase==='ended'?`<div class="result">${winnerText(game)}</div><button class="primary" id="againGame">بازی دوباره</button><button class="secondary" id="mainMenu">منوی اصلی</button>`:''}
+ </div><div class="section"><b>گزارش بازی</b><div class="log">${game.log.slice(0,8).map(x=>`• ${escapeHtml(x)}`).join('<br>')}</div></div>
+ <div class="muted">قاشق | سازنده: کیارش</div><button class="back" id="back" aria-label="بازگشت"></button>`);
+ window.scrollTo(0,scrollPos);
+ document.querySelectorAll('[data-card]').forEach(el=>el.onclick=()=>{if(!isHumanTurn)return;game.selected=Number(el.dataset.card);document.querySelectorAll('[data-card]').forEach(card=>card.classList.toggle('selected',Number(card.dataset.card)===game.selected));const passButton=document.getElementById('pass');if(passButton)passButton.disabled=false;});
+ document.getElementById('mute').onclick=e=>{muted=!muted;e.currentTarget.textContent=muted?'🔇':'🔊';try{localStorage.setItem('vb-mute',muted?'1':'0')}catch(x){}};
+ const pass=document.getElementById('pass');if(pass)pass.onclick=()=>passCard(human,game.selected);
+ const takeNow=document.getElementById('takeNow');if(takeNow)takeNow.onclick=()=>beginSpoonRace(human);
+ const take=document.getElementById('takeSpoon');if(take)take.onclick=()=>{takeSpoon(human);if(game.spoonTaken.length>=game.spoons.length)finishRound()};
+ back(askExit);
+}
+function askExit(){if(!game||game.phase==='ended'){clearTimers();game=null;modePage();return}
+ const left=Math.max(500,game.deadline-Date.now());clearInterval(turnInterval);[turnTimeout,botTimeout,roundTimeout,...spoonTimeouts].forEach(clearTimeout);spoonTimeouts=[];
+ const box=document.createElement('div');box.id='exitfx';box.innerHTML='<div class="section"><div class="result">از بازی خارج می‌شی؟</div><p class="note">این دست ذخیره نمی‌شه.</p><button class="primary" id="stay">ادامه بازی</button><button class="secondary" id="leave">آره، خارج شو</button></div>';document.body.appendChild(box);
+ document.getElementById('leave').onclick=()=>{box.remove();clearTimers();game=null;modePage()};
+ document.getElementById('stay').onclick=()=>{box.remove();resume(left)}}
+function resume(left){if(game.phase==='turn'){const p=currentPlayer();startTurnClock(left);if(!p.isHuman)botTimeout=setTimeout(()=>botPass(p),900)}
+ else if(game.phase==='spoons'){alivePlayers().filter(p=>!p.isHuman&&!game.spoonTaken.includes(p.id)).forEach(p=>spoonTimeouts.push(setTimeout(()=>takeSpoon(p),600+Math.random()*1000)));roundTimeout=setTimeout(finishRound,game.spoonTaken.length>=game.spoons.length?450:4000)}
+ else if(game.phase==='roundEnd')roundTimeout=setTimeout(game.next,1500)}
+function winnerText(g){const w=g.players.find(x=>x.id===g.players.filter(y=>!y.eliminated)[0]?.id);return w?.isHuman?'تبریک! تو برنده شدی 🏆':`برنده بازی: ${escapeHtml(w?.name||'')}`}
+menu();
+const baseFrame=frame,baseRender=renderGame,baseEnd=endGame;let lastRound=0,lastPhase='';
+frame=c=>{baseFrame(c);app.classList.remove('enter');if(!c.includes('class="table"')){lastRound=0;lastPhase='';void app.offsetWidth;app.classList.add('enter')}};
+renderGame=()=>{baseRender();const t=document.querySelector('.table');if(!t)return;t.classList.toggle('race',game.phase==='spoons');if(game.phase==='spoons'&&lastPhase!=='spoons')t.classList.add('shake');if(game.round!==lastRound)t.classList.add('newround');lastRound=game.round;lastPhase=game.phase};
+endGame=w=>{baseEnd(w);if(!w?.isHuman)return;for(let i=0;i<60;i++){const e=document.createElement('i');e.className='confetti';e.style.cssText=`left:${Math.random()*100}%;background:hsl(${Math.random()*360} 90% 60%);animation-delay:${Math.random()}s`;document.body.appendChild(e);setTimeout(()=>e.remove(),3800)}};
+const enterFrame=frame;let wasTable=false,goingBack=false,first=true;
+document.addEventListener('click',e=>{goingBack=!!e.target.closest('.back,#leave,#mainMenu')},true);
+frame=c=>{const table=c.includes('class="table"'),changed=!(table&&wasTable);wasTable=table;enterFrame(c);app.classList.remove('liquid-in');if(!changed||first||ui!=='liquid'){first=false;return}
+app.classList.remove('enter');void app.offsetWidth;app.classList.add('liquid-in');document.querySelector('.liquid')?.remove();const g=document.createElement('div');g.className='liquid'+(goingBack?' rev':'');document.body.appendChild(g);setTimeout(()=>g.remove(),900)};
+menu();
+
+function lobbyPage(){}
+function onState(){}
+virtualPage=()=>alert('بازی آنلاین توی نسخه آفلاین نیست.');
+// avatars, profile, round table, card animation, winner party
+const EMOJIS=['😎','😂','🤠','🥷','🦊','🐼','🐯','👻'];
+const okAv=a=>typeof a==='string'&&(EMOJIS.includes(a)||/^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/.test(a));
+let myAv='😎';try{const a=localStorage.getItem('vb-av');if(okAv(a))myAv=a}catch(e){}
+let avs=[],avKey='',avSent='';
+const avHtml=a=>okAv(a)?(a.startsWith('data:')?`<img class="av" src="${a}" alt="">`:`<span class="av">${a}</span>`):'<span class="av">🙂</span>';
+function syncAvatars(s){if(!net||!s.players[s.me]||s.players[s.me].av===undefined)return;
+ const id=net,mine=id+myAv;if(avSent!==mine){avSent=mine;rpc('set_avatar',{r:id,a:myAv}).then(refresh,()=>{})}
+ const key=id+s.players.map(p=>p.av).join();if(key!==avKey){avKey=key;rpc('get_avatars',{r:id}).then(l=>{avs=l;signature='';refresh()},()=>{avKey=''})}}
+function profile(){const box=document.createElement('div');box.id='prof';
+ box.innerHTML=`<div class="panel"><b>پروفایل من</b><div id="pnow">${avHtml(myAv)}</div><div class="emos">${EMOJIS.map(e=>`<button data-e="${e}">${e}</button>`).join('')}</div><label class="secondary gal">🖼 انتخاب از گالری<input type="file" accept="image/*" hidden></label><div class="note">عکست رو هم‌بازی‌های اتاق می‌بینن.</div><button class="primary" id="pok">تأیید</button></div>`;
+ document.body.appendChild(box);
+ const set=a=>{myAv=a;try{localStorage.setItem('vb-av',a)}catch(e){}box.querySelector('#pnow').innerHTML=avHtml(a)};
+ box.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>set(b.dataset.e));
+ box.querySelector('input').onchange=e=>{const f=e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{const c=document.createElement('canvas'),m=Math.min(img.width,img.height);c.width=c.height=80;c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,80,80);set(c.toDataURL('image/jpeg',.7));URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(f)};
+ box.querySelector('#pok').onclick=()=>{box.remove();if(document.getElementById('play'))menu()}}
+function decorateMenu(){const logo=document.querySelector('.logo');if(!logo||document.getElementById('me'))return;
+ logo.textContent='وقتی بیکاری';const b=document.createElement('button');b.id='me';b.className='secondary';b.innerHTML=avHtml(myAv)+' پروفایل من';b.onclick=profile;logo.after(b)}
+const menuPlain=menu;menu=()=>{menuPlain();decorateMenu()};
+const lobbyPlain=lobbyPage;lobbyPage=s=>{lobbyPlain(s);syncAvatars(s);
+ document.querySelectorAll('.rule').forEach((el,i)=>{if(s.players[i])el.insertAdjacentHTML('afterbegin',avHtml(avs[i]))})};
+const statePlain=onState;onState=s=>{statePlain(s);syncAvatars(s)};
+let lastTurn=null;
+const renderPlain=renderGame;
+renderGame=()=>{renderPlain();const wrap=document.querySelector('.table .seats');if(!game||!wrap)return;
+ const seats=[...wrap.querySelectorAll('.seat')],n=seats.length;
+ seats.forEach((el,i)=>{const p=game.players[i],a=net?avs[(i+game.abs.me)%game.abs.n]:i?'':myAv;
+  if(a||!net&&!i)el.insertAdjacentHTML('afterbegin',avHtml(a));else el.insertAdjacentHTML('afterbegin',net?avHtml():'<span class="av">🤖</span>')});
+ const bottom=n<5?[0]:n===5?[1,0]:[1,0,5],top=seats.map((_,i)=>i).filter(i=>!bottom.includes(i));
+ const row=ids=>{const d=document.createElement('div');d.className='seatrow';ids.forEach(i=>d.appendChild(seats[i]));return d};
+ wrap.replaceWith(row(top),document.querySelector('.table .center-table'),row(bottom));
+ const act=game.phase==='turn'?currentPlayer()?.id:null,key=game.round+':'+act;
+ if(act!=null&&lastTurn&&lastTurn!==key){const[r,prev]=lastTurn.split(':');if(+r===game.round&&prev!=='null')fly(rectOf(`[data-seat="${prev}"]`),rectOf(`[data-seat="${act}"]`),'card')}
+ if(act!=null)lastTurn=key;
+ const res=document.querySelector('.result');
+ if(game.phase==='ended'&&res){const w=[...game.players].sort(rankPlayers)[0],a=net?avs[absSeat(w)]:w.isHuman?myAv:'🏆';
+  res.insertAdjacentHTML('beforebegin',`<div class="cup"><div>👑</div>${avHtml(a)}<div>🏆</div></div>`)}};
+decorateMenu();
+
+</script><script>
+// bluff: enabled now and then for one random player; grabbing a bluff costs points, the round goes on
+(()=>{
+let holder=null,bait=null,timer=null,note='',owner=null;
+const live=()=>game&&game.phase==='turn';
+const reset=()=>{clearTimeout(timer);holder=bait=null;note=''};
+function say(t){note=t;game.log.unshift(t);renderGame();setTimeout(()=>{if(note===t){note='';if(game)renderGame()}},1800)}
+function penalty(p){p.points=(p.points||0)-1;if(p.isHuman){score-=1;save()}say(p.name+' گول بلوف خورد؛ ۱ امتیاز منفی!')}
+function bluff(by){
+  holder=null;
+  if(by.isHuman){
+    renderGame();const g=game;
+    timer=setTimeout(()=>{if(game!==g||!live())return;const bots=alivePlayers().filter(p=>!p.isHuman);
+      if(bots.length&&Math.random()<.4)penalty(bots[Math.random()*bots.length|0]);else say('کسی گول نخورد 😅')},900);
+  }else{bait=by;renderGame();timer=setTimeout(()=>{bait=null;if(game)renderGame()},2000)}
+}
+const base=renderGame;
+renderGame=()=>{
+  base();const spoons=document.querySelector('.spoons');if(!spoons||!live())return;
+  const me=game.players[0],box=document.createElement('div');box.style.textAlign='center';
+  if(!me.eliminated){
+    const b=document.createElement('button');b.id='bluff';b.className='pill';b.textContent='🤫 بلوف';
+    b.disabled=holder!==me;b.style.opacity=holder===me?1:.35;b.onclick=()=>{if(holder===me)bluff(me)};box.appendChild(b);
+    if(bait){const t=document.createElement('button');t.id='bait';t.className='spoon-btn ready';t.textContent='🥄 تلاش برای برداشتن قاشق';
+      t.onclick=()=>{bait=null;clearTimeout(timer);penalty(me)};box.appendChild(t)}
+  }
+  if(note){const n=document.createElement('div');n.className='note';n.textContent=note;box.appendChild(n)}
+  spoons.after(box);
+};
+// every 5 full card rotations each player gets a 50% chance at the bluff
+let passes=0,queue=[];
+function turnOn(p){
+  holder=p;renderGame();const g=game;
+  timer=setTimeout(()=>{if(holder!==p||game!==g||!live())return;if(p.isHuman){holder=null;renderGame()}else bluff(p)},p.isHuman?4000:700);
+}
+const basePass=passCard;
+passCard=(p,...rest)=>{
+  const ok=live()&&p===currentPlayer();basePass(p,...rest);
+  if(!ok||!game)return;
+  if(owner!==game.players){owner=game.players;passes=0;queue=[];reset()}
+  if(++passes>=5*alivePlayers().length){passes=0;queue=alivePlayers().filter(()=>Math.random()<.5)}
+};
+setInterval(()=>{
+  if(!live()){reset();return}
+  if(holder||bait||!queue.length)return;
+  const p=queue.shift();if(!p.eliminated)turnOn(p);
+},500);
+})();
+</script>
+<script>
+//RB
+let botRounds=0;try{botRounds=+localStorage.getItem('vb-rounds')||0}catch(e){}
+const roundsBox=(n,edit)=>`<div class="section"><b>تعداد دور: ${n?fa(n):'تا آخرین نفر'}</b>${edit?`<div style="display:flex;gap:8px;justify-content:center;margin-top:8px"><button class="pill" id="rm">−</button><input class="field" id="rn" inputmode="numeric" maxlength="3" placeholder="عدد" value="${n||''}" style="width:90px;text-align:center"><button class="pill" id="rp">+</button></div><button class="pill" id="r0">تا آخرین نفر</button>`:''}</div>`;
+function bindRounds(n,set){const i=document.getElementById('rn');if(!i)return;const go=v=>set(Math.max(0,Math.min(999,v||0)));
+ i.onchange=()=>go(parseInt(i.value.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)),10));
+ document.getElementById('rm').onclick=()=>go(Math.max(1,n-1));document.getElementById('rp').onclick=()=>go(n+1);document.getElementById('r0').onclick=()=>go(0)}
+const botPageNoRounds=botPage;botPage=()=>{botPageNoRounds();const start=document.getElementById('start');if(!start)return;
+ const d=document.createElement('div');start.before(d);
+ const draw=()=>{d.innerHTML=roundsBox(botRounds,true);bindRounds(botRounds,v=>{botRounds=v;try{localStorage.setItem('vb-rounds',v)}catch(e){}setTimeout(draw)})};draw()};
+const dealNoLimit=dealRound;dealRound=()=>{if((typeof net==='undefined'||!net)&&game&&botRounds&&game.round>botRounds){game.round--;
+  endGame(game.players.filter(p=>!p.eliminated).sort((a,b)=>a.letters-b.letters||a.id-b.id)[0]);return}dealNoLimit()};
+//RE
+if(typeof rankPlayers==='undefined')window.rankPlayers=(a,b)=>a.eliminated-b.eliminated||a.letters-b.letters||(b.pts??0)-(a.pts??0)||a.id-b.id;
+</script>
+</body></html>

@@ -4,9 +4,12 @@ const okAv=a=>typeof a==='string'&&(EMOJIS.includes(a)||/^data:image\/jpeg;base6
 let myAv='😎';try{const a=localStorage.getItem('vb-av');if(okAv(a))myAv=a}catch(e){}
 let avs=[],avKey='',avSent='';
 const avHtml=a=>okAv(a)?(a.startsWith('data:')?`<img class="av" src="${a}" alt="">`:`<span class="av">${a}</span>`):'<span class="av">🙂</span>';
-function syncAvatars(s){if(!net||!s.players[s.me]||s.players[s.me].av===undefined)return;
- const id=net,mine=id+myAv;if(avSent!==mine){avSent=mine;rpc('set_avatar',{r:id,a:myAv}).then(refresh,()=>{})}
- const key=id+s.players.map(p=>p.av).join();if(key!==avKey){avKey=key;rpc('get_avatars',{r:id}).then(l=>{avs=l;signature='';refresh()},()=>{avKey=''})}}
+function syncAvatars(s){if(!net||!s.players[s.me])return;
+ const id=net,mine=id+myAv;if(avSent!==mine){avSent=mine;rpc('set_avatar',{r:id,a:myAv}).then(pullAvatars,()=>{avSent=''})}
+ if(avKey!==id+s.players.length){avKey=id+s.players.length;pullAvatars()}}
+// does not depend on get_state: ask for the avatars directly
+function pullAvatars(){const id=net;if(!id)return;rpc('get_avatars',{r:id}).then(l=>{if(net!==id||JSON.stringify(l)===JSON.stringify(avs))return;avs=l;signature='';refresh()},()=>{})}
+setInterval(pullAvatars,5000);
 function profile(){const box=document.createElement('div');box.id='prof';
  box.innerHTML=`<div class="panel"><b>پروفایل من</b><div id="pnow">${avHtml(myAv)}</div><div class="emos">${EMOJIS.map(e=>`<button data-e="${e}">${e}</button>`).join('')}</div><label class="secondary gal">🖼 انتخاب از گالری<input type="file" accept="image/*" hidden></label><div class="note">عکست رو هم‌بازی‌های اتاق می‌بینن.</div><button class="primary" id="pok">تأیید</button></div>`;
  document.body.appendChild(box);
