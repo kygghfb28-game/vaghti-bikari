@@ -114,3 +114,16 @@ body.glass .back{border-radius:50%}
 .table .seats{width:100%;box-sizing:border-box}
 .seat{padding-left:2px;padding-right:2px;box-sizing:border-box}
 .seat .badgeletter{width:13px;margin:0 .5px;border-radius:5px;font-size:.7rem}
+
+/* look */
+.av{width:34px;height:34px;border-radius:50%;object-fit:cover;display:inline-grid;place-items:center;font-size:1.5rem;background:#ffffff22;border:2px solid var(--gold);vertical-align:middle;margin:0 auto}
+.seatrow{display:flex;justify-content:center;gap:6px;width:100%}.seatrow .seat{width:31%}
+.table{display:flex;flex-direction:column;gap:8px;border-radius:90px!important;padding-top:22px!important;padding-bottom:22px!important}
+.logo{font-size:2.2rem!important}#play{font-size:1.3rem;padding:16px}
+#prof{position:fixed;inset:0;z-index:80;background:#030b17dd;display:grid;place-items:center;padding:16px}
+#prof .panel{width:min(100%,340px);background:#0b2442;border:2px solid var(--gold);border-radius:24px;padding:18px;text-align:center}
+#prof #pnow .av{width:80px;height:80px;font-size:3.4rem;margin:12px}
+.emos{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}.emos button{font-size:1.6rem;padding:6px;margin:0}
+.gal{display:block;margin:10px 0;padding:12px;border:1px solid #fff5;border-radius:14px}
+.cup{display:flex;flex-direction:column;align-items:center;font-size:3rem;animation:cup .8s cubic-bezier(.2,2,.4,1) both}.cup .av{width:90px;height:90px;font-size:3.6rem}
+@keyframes cup{from{scale:0;rotate:-30deg}}
