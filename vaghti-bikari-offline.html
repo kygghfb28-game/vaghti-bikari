@@ -408,7 +408,7 @@ renderGame=()=>{
   if(note){const n=document.createElement('div');n.className='note';n.textContent=note;box.appendChild(n)}
   spoons.after(box);
 };
-// every 5 full card rotations each player gets a 50% chance at the bluff
+// every 3 full card rotations each player gets a 50% chance at the bluff
 let passes=0,queue=[];
 function turnOn(p){
   holder=p;renderGame();const g=game;
@@ -419,7 +419,7 @@ passCard=(p,...rest)=>{
   const ok=live()&&p===currentPlayer();basePass(p,...rest);
   if(!ok||!game)return;
   if(owner!==game.players){owner=game.players;passes=0;queue=[];reset()}
-  if(++passes>=5*alivePlayers().length){passes=0;queue=alivePlayers().filter(()=>Math.random()<.5)}
+  if(++passes>=3*alivePlayers().length){passes=0;queue=alivePlayers().filter(()=>Math.random()<.5)}
 };
 setInterval(()=>{
   if(!live()){reset();return}
