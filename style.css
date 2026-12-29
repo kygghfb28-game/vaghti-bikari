@@ -127,3 +127,11 @@ body.glass .back{border-radius:50%}
 .gal{display:block;margin:10px 0;padding:12px;border:1px solid #fff5;border-radius:14px}
 .cup{display:flex;flex-direction:column;align-items:center;font-size:3rem;animation:cup .8s cubic-bezier(.2,2,.4,1) both}.cup .av{width:90px;height:90px;font-size:3.6rem}
 @keyframes cup{from{scale:0;rotate:-30deg}}
+
+/* liquid table */
+body[data-theme=liquid]{--edge:#ffffffaa;--felt:linear-gradient(135deg,#ffffff38,#ffffff0a 45%,#8ff5e422 75%,#ffffff24);--rim:#ffffff66;--face:#f7fbffe6;--ink:#1d2a6b;--redink:#d6246e;--deco:#8b5cff;--back:linear-gradient(135deg,#8ff5e4,#8b5cff 50%,#ff5fa2);--metal:#cdefff;background:radial-gradient(circle at 30% 30%,#ff5fa2aa,transparent 40%),radial-gradient(circle at 70% 60%,#2fd8ffaa,transparent 42%),radial-gradient(circle at 40% 85%,#8b5cffbb,transparent 45%),#101433;background-attachment:fixed}
+body[data-theme=liquid] :is(.section,.box,.pill,button:not(.playcard,.back),.table){background:var(--felt);border:1px solid #ffffff66;box-shadow:inset 1px 1px 1px #ffffffaa,inset -1px -1px 2px #ffffff40,inset 0 0 18px #ffffff1c,0 10px 28px #0004}
+body[data-theme=liquid] :is(.section,.box){border-radius:32px}
+body[data-theme=liquid] :is(.pill,button:not(.playcard,.back)){border-radius:40px}
+body[data-theme=liquid] .playcard{border-radius:16px;box-shadow:inset 0 0 10px #8b5cff55,0 6px 16px #0005}
+body[data-theme=liquid] .spoon-btn.ready{background:linear-gradient(135deg,#ffffff77,#8ff5e466 45%,#ff5fa277)}
