@@ -10,9 +10,19 @@ function onState(s){theme=s.theme;const old=game,n=s.players.length,rot=i=>i==nu
   phase:s.phase,round:s.round,log:s.log,spoonTaken:s.taken.map(rot),spoons:Array.from({length:s.spoons},(_,i)=>i<s.taken.length)};
  g.abs={me:s.me,n};g.activeIndex=Math.max(0,g.players.filter(p=>!p.eliminated).findIndex(p=>p.id===rot(s.turn)));
  if(!old||old.round!==g.round||old.phase==='ended'){clearTimers();g.seen=new Set();g.selected=-1}else{clearInterval(turnInterval);g.seen=old.seen;g.selected=old.phase===g.phase&&old.activeIndex===g.activeIndex?old.selected:-1}
- score=s.players[s.me].score;game=g;game.deadline=Date.now()+s.left;renderGame();checkStickers(s);
+ keepScore(s.players[s.me].score);score=s.players[s.me].score;game=g;game.deadline=Date.now()+s.left;renderGame();checkStickers(s);
  const mine=g.phase==='turn'&&rot(s.turn)===0;
  if(g.phase==='turn'){turnInterval=setInterval(()=>{if(!game)return;const l=Math.max(0,game.deadline-Date.now()),t=document.getElementById('timer'),f=document.getElementById('timerfill');if(t)t.textContent=(l/1000).toFixed(1)+' ثانیه';if(f)f.style.width=l/50+'%';if(!l)refresh()},200);if(mine&&old?.activeIndex!==g.activeIndex)sound('turn')}
  if(g.phase==='spoons'&&old?.phase!=='spoons'){buzz([120,60,120]);sound('spoon')}
  if(g.phase==='roundEnd'&&old?.phase!=='roundEnd'&&s.missed!=null){showRoundResult(g.players[rot(s.missed)]);if(rot(s.missed)===0){sound('lose');buzz(350)}}
  if(g.phase==='ended'){clearInterval(turnInterval);sound([...g.players].sort(rankPlayers)[0].isHuman?'win':'lose');const again=document.getElementById('againGame');again.textContent='یه دست دیگه';again.onclick=()=>{again.disabled=true;act('rematch')};document.getElementById('mainMenu').onclick=menu}}
+
+// امتیاز اتاق آنلاین به امتیاز کل اضافه می‌شود (فقط تغییر آن، نه هر بار کلش)
+function keepScore(now){try{
+ const seen=JSON.parse(localStorage.getItem('vb-net-score')||'{}'),d=now-(seen[net]||0);if(!d)return;
+ const v=JSON.parse(localStorage.getItem('vb-full-game')||'{}');
+ const old=v.one?v.score||0:Math.round((v.score||0)/10),top=v.one?v.best||0:Math.round((v.best||0)/10);
+ best=Math.max(top,old+d);
+ localStorage.setItem('vb-full-game',JSON.stringify({one:1,score:old+d,best,name:v.name||playerName}));
+ seen[net]=now;localStorage.setItem('vb-net-score',JSON.stringify(seen))
+}catch(e){console.error(e)}}
