@@ -442,10 +442,11 @@ const panel0=panel;panel=()=>{panel0();const P=$('#panel');if(!pending&&!aim){P.
 const bubble0=bubble;bubble=(id,text)=>{bubble0(id,text);const e=id===0&&$('.bub[data-id="0"]'),m=$('.me');if(e&&m&&innerWidth>innerHeight)e.style.top=m.getBoundingClientRect().top-e.offsetHeight-2+'px'};
 menu();
 </script><style>#net{display:grid;gap:8px}</style>
+<script src="vendor-supabase.js"></script><script src="supabase.js"></script><script src="coup-net.js"></script>
 <script>
 (()=>{
-let db,me,room=null;try{me=localStorage.cid}catch(e){}if(!me){me='u'+Math.random().toString(36).slice(2,10);try{localStorage.cid=me}catch(e){}}
-const ready=(async()=>{db=window.claude?await claude.use('db'):null;return db})();
+let db,me,room=null;try{me=sessionStorage.cid}catch(e){}if(!me){me='u'+Math.random().toString(36).slice(2,10);try{sessionStorage.cid=me}catch(e){}}
+const ready=(async()=>{db=await coupDb();return db})();
 const fail=()=>modal('<h2>بازی آنلاین در دسترس نیست</h2><p>صفحه را از لینک منتشرشده و با حساب واردشده باز کنید. اگر دوست شما هستید، صاحب بازی باید اجازه تعامل بدهد.</p>',[['بستن']]);
 let chain=Promise.resolve();const put=(p,o)=>chain=chain.then(()=>db.doc(p).set(o)).catch(()=>{msg='ارتباط قطع شد';});
 const rot=(a,s)=>a.map((_,i)=>a[(i+s)%a.length]),BOTS=[...NAME];
