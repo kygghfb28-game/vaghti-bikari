@@ -1,0 +1,35 @@
+// نمونهٔ خانهٔ جدید (باشگاه شبانه)
+(()=>{
+const svg=d=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const I={home:'<path d="M3 11l9-8 9 8v10h-6v-6H9v6H3z"/>',room:'<circle cx="9" cy="8" r="3.5"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/>',cup:'<path d="M7 4h10v5a5 5 0 01-10 0zM7 6H3c0 3 2 4 4 4M17 6h4c0 3-2 4-4 4M12 14v4M8 21h8"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 113.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>',spoon:'<ellipse cx="12" cy="7" rx="4" ry="5"/><path d="M12 12v10"/>',crown:'<path d="M3 7l5 4 4-7 4 7 5-4-2 11H5zM5 21h14"/>'};
+document.head.insertAdjacentHTML('beforeend',`<style>
+.nh{display:flex;flex-direction:column;gap:14px;padding:12px 2px 100px;text-align:right}.nh svg,.nav svg{width:24px;height:24px}
+.nh-top{display:flex;align-items:center;gap:8px}.nh-top h1{font-size:1.35rem;margin:0;flex:1}
+.nh button,.nav button{font:inherit;color:#f6f1ea;border:0;cursor:pointer;transition:transform .15s}.nh button:active,.nav button:active{transform:scale(.96)}
+.ib{width:44px;height:44px;border-radius:14px;background:#ffffff14;display:grid;place-items:center}
+.cont{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:18px;background:#ffffff12;text-align:right}
+.g{border-radius:26px;padding:20px;display:grid;gap:10px;position:relative;overflow:hidden}.g>svg{position:absolute;left:-10px;top:-10px;width:140px;height:140px;opacity:.18;transform:rotate(-15deg);pointer-events:none}
+.g h2{margin:0;font-size:1.8rem}.g p{margin:0;opacity:.85;font-size:.9rem}.g .row2{display:flex;gap:8px}.g button{padding:12px 16px;border-radius:14px;background:#ffffff24;font-weight:700;flex:1}.g button.go{background:#fff;color:#7a1430;flex:2}
+.spoon{background:linear-gradient(135deg,#f26a1b,#b5184a)}.coup{background:linear-gradient(135deg,#5b0f22,#1a0710);border:1px solid #d4af5f88}.coup h2,.coup>svg{color:#ffd98a}
+.nav{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:12px;right:12px;max-width:480px;margin:auto;display:flex;padding:6px;border-radius:24px;background:#16213acc;backdrop-filter:blur(18px) saturate(1.6);border:1px solid #ffffff26;z-index:20}
+.nav button{flex:1;background:none;display:grid;justify-items:center;gap:2px;font-size:.72rem;padding:6px;border-radius:18px;opacity:.65}.nav button.on{background:#f26a1b33;opacity:1;color:#ffc08a}
+.rec{background:#ffffff10;border-radius:16px;padding:14px}
+</style>`);
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const play=k=>{try{localStorage.setItem('vb-last',JSON.stringify(k))}catch(e){}k==='coup'?location.href='coup.html?v='+Date.now():modePage()};
+const nav=on=>`<nav class="nav">${[['home','خانه'],['room','اتاق'],['cup','رکوردها'],['user','پروفایل']].map(([k,t])=>`<button data-go="${k}" class="${k===on?'on':''}">${svg(I[k])}${t}</button>`).join('')}</nav>`;
+function show(html,on){frame(`<div class="nh">${html}</div>${nav(on)}`);
+ const act={home:()=>menu(),room:()=>virtualPage(),cup:records,user:()=>profile(),set:()=>settingsPage(),help:()=>rulesPage(),spoon:()=>play('spoon'),coup:()=>play('coup')};
+ app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>act[b.dataset.go]())}
+function home(){const last=get('vb-last',null);
+ show(`<div class="nh-top"><h1>وقتی بیکاری</h1><button class="ib" data-go="help" aria-label="قوانین">${svg(I.help)}</button><button class="ib" data-go="set" aria-label="تنظیمات">${svg(I.gear)}</button></div>
+ ${last?`<button class="cont" data-go="${last}">${svg(I[last==='coup'?'crown':'spoon'])}<span>ادامه بده: <b>${last==='coup'?'کودتا':'قاشق'}</b></span></button>`:''}
+ <section class="g spoon">${svg(I.spoon)}<h2>قاشق</h2><p>۲ تا ۶ نفر · سرعت و حواس‌جمعی</p><div class="row2"><button class="go" data-go="spoon">شروع بازی</button><button data-go="room">با دوستان</button></div></section>
+ <section class="g coup">${svg(I.crown)}<h2>کودتا</h2><p>۲ تا ۶ نفر · بلوف و سیاست</p><div class="row2"><button class="go" data-go="coup">ورود به دربار</button></div></section>`,'home')}
+function records(){const h=get('vb-history',[]),v=get('vb-full-game',{});
+ show(`<div class="nh-top"><h1>رکوردها</h1></div><div class="rec">امتیاز: <b>${fa(v.score||0)}</b> · رکورد: <b>${fa(v.best||0)}</b></div>${h.slice(0,10).map(x=>`<div class="rec">${String(x.why||'').replace(/</g,'&lt;')}</div>`).join('')||'<div class="rec">هنوز دستی ثبت نشده. یک بازی شروع کن!</div>'}`,'cup')}
+const old=menu;menu=()=>{old();home()};
+if(document.querySelector('.logo'))home();
+})();
+// سبک‌های عمومی برنامه نباید دکمه‌های خانه را کم‌رنگ کنند
+document.head.insertAdjacentHTML('beforeend','<style>#app .g button.go{background:#fff!important;color:#7a1430!important}#app .coup button.go{background:#ffd98a!important;color:#3a0a16!important}#app .nav button{border:0!important;box-shadow:none!important}#app .nav button:not(.on){background:transparent!important}</style>');
