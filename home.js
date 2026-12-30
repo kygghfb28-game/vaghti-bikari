@@ -27,14 +27,20 @@ function home(){const last=get('vb-last',null);
  <section class="g spoon">${svg(I.spoon)}<h2>قاشق</h2><p>۲ تا ۶ نفر · سرعت و حواس‌جمعی</p><div class="row2"><button class="go" data-go="spoon">شروع بازی</button><button data-go="friends">با دوستان</button></div></section>
  <section class="g coup">${svg(I.crown)}<h2>کودتا</h2><p>۲ تا ۶ نفر · بلوف و سیاست</p><div class="row2"><button class="go" data-go="coup">ورود به دربار</button></div></section>`,'home')}
 function records(){const h=get('vb-history',[]),v=get('vb-full-game',{});
- show(`<div class="nh-top"><h1>رکوردها</h1></div><div class="rec">امتیاز: <b>${fa(v.score||0)}</b> · رکورد: <b>${fa(v.best||0)}</b></div>${h.slice(0,10).map(x=>`<div class="rec">${String(x.why||'').replace(/</g,'&lt;')}</div>`).join('')||'<div class="rec">هنوز دستی ثبت نشده. یک بازی شروع کن!</div>'}`,'cup')}
+ const esc=t=>String(t||'').replace(/</g,'&lt;'),wins=g=>h.filter(x=>x.g===g&&/بردی/.test(x.why)).length;
+ const medals=[['✨','اولین امتیاز',h.some(x=>x.d>0)],['🥄','برد در قاشق',wins('قاشق')>0],['👑','برد در کودتا',wins('کودتا')>0],['🔥','رکورد ۱۰ امتیاز',(v.best||0)>=10]];
+ show(`<div class="nh-top"><h1>رکوردها</h1></div>
+ <div class="st">${[['امتیاز',v.score||0],['رکورد',v.best||0],['برد قاشق',wins('قاشق')],['برد کودتا',wins('کودتا')]].map(([t,n])=>`<div class="rec"><b>${fa(n)}</b><small>${t}</small></div>`).join('')}</div>
+ <h3>مدال‌ها · ${fa(medals.filter(m=>m[2]).length)} از ${fa(medals.length)}</h3><div class="st">${medals.map(([ic,t,on])=>`<div class="rec md ${on?'':'off'}"><b>${on?ic:'🔒'}</b><small>${t}</small></div>`).join('')}</div>
+ <h3>آخرین امتیازها</h3>${h.slice(0,10).map(x=>`<div class="rec hr"><b class="${x.d<0?'neg':''}">${x.d>0?'+'+fa(x.d):x.d<0?'−'+fa(-x.d):x.g==='کودتا'?'👑':'•'}</b><span>${esc(x.why)}<small>${esc(x.g)} · ${new Date(x.t).toLocaleString('fa-IR',{month:'long',day:'numeric',hour:'2-digit',minute:'2-digit'})}</small></span></div>`).join('')||'<div class="rec" style="text-align:center">هنوز دستی ثبت نشده</div><section class="g spoon"><div class="row2"><button class="go" data-go="spoon">اولین بازی را شروع کن</button></div></section>'}`,'cup')}
 const top_=()=>{scrollTo(0,0);app.scrollTop=0};
 const COUP='<p>هر بازیکن ۲ کارت نفوذ پنهان و ۲ سکه دارد. آخرین بازمانده برنده است.</p><p><b>درآمد:</b> ۱ سکه. <b>کمک خارجی:</b> ۲ سکه، داروغه مسدود می‌کند. <b>کودتا:</b> ۷ سکه، حذف یک نفوذ، بدون دفاع. با ۱۰ سکه اجباری است.</p><p><b>داروغه:</b> مالیات ۳ سکه.<br><b>آدم کش:</b> ترور با ۳ سکه.<br><b>یاغی:</b> دزدی تا ۲ سکه.<br><b>جادوگر:</b> تعویض کارت و مسدود کردن دزدی.<br><b>شاهدخت:</b> مسدود کردن ترور.</p><p>می‌توانی بلوف بزنی. بازندهٔ چالش یک نفوذ از دست می‌دهد.</p>';
 const pick=(title,a,b,on)=>show(`<div class="nh-top"><h1>${title}</h1></div><section class="g spoon">${svg(I.spoon)}<h2>قاشق</h2><div class="row2"><button class="go" data-go="${a}">انتخاب قاشق</button></div></section><section class="g coup">${svg(I.crown)}<h2>کودتا</h2><div class="row2"><button class="go" data-go="${b}">انتخاب کودتا</button></div></section>`,on);
 function help(){pick('قوانین کدام بازی؟','rs','rc','home');top_()}
 function rooms(){pick('اتاق برای کدام بازی؟','friends','net','room')}
 // پروفایل = آواتار + همهٔ تنظیمات
-function me(){settingsPage();const h=app.querySelector('.hero');if(h)h.innerHTML='<b>پروفایل</b>';
+function me(){settingsPage();const h=app.querySelector('.hero');if(h){const v=get('vb-full-game',{}),av=localStorage.getItem('vb-av')||'';h.className='pfh';
+ h.innerHTML=`<span class="pav">${av.includes('data:')?`<img src="${av.replace(/^"|"$/g,'')}" alt="">`:'😎'}</span><span><b></b><small>امتیاز ${fa(v.score||0)} · رکورد ${fa(v.best||0)}</small></span>`;h.querySelector('b').textContent=v.name||'بازیکن'}
  const b=document.createElement('button');b.className='secondary';b.textContent='🖼 تغییر آواتار';b.onclick=()=>profile();h?.after(b);
  app.insertAdjacentHTML('beforeend',nav('user'));
  const act={home:()=>menu(),room:rooms,cup:records,user:me};app.querySelectorAll('.nav [data-go]').forEach(x=>x.onclick=()=>act[x.dataset.go]());app.style.paddingBottom=''}
@@ -54,6 +60,8 @@ const virt0=virtualPage;virtualPage=(...a)=>{virt0(...a);const join=app.querySel
  const t=cs.querySelector('.themes')?.closest('.section'),r=cs.querySelector('#rn')?.closest('.section')?.parentElement;
  [t,r].forEach(x=>x&&d.append(x));create.before(d);
  const code=app.querySelector('#joincode');code.addEventListener('input',()=>{const v=code.value.replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632);if(v!==code.value)code.value=v})};
+document.head.insertAdjacentHTML('beforeend',`<style>.st{display:grid;grid-template-columns:1fr 1fr;gap:8px}.st .rec{display:grid;justify-items:center;gap:2px}.st b{font-size:1.7rem;color:#ffd36b}.st small,.hr small{opacity:.7;font-size:.75rem}.md.off{opacity:.45}.nh h3{margin:6px 2px 0;font-size:1rem}.hr{display:flex;gap:12px;align-items:center}.hr>b{min-width:38px;font-size:1.2rem;color:#5eead4;text-align:center}.hr>b.neg{color:#ff8a8a}.hr span{display:grid}
+.pfh{display:flex;align-items:center;gap:14px;padding:18px;margin:10px 0;border-radius:26px;background:linear-gradient(135deg,#f26a1b,#b5184a);text-align:right}.pfh b{display:block;font-size:1.5rem}.pfh small{opacity:.85}.pav{width:64px;height:64px;flex:none;border-radius:50%;border:3px solid #ffd36b;display:grid;place-items:center;font-size:36px;overflow:hidden;background:#0004}.pav img{width:100%;height:100%;object-fit:cover}</style>`);
 document.head.insertAdjacentHTML('beforeend','<style>.g.net{background:linear-gradient(135deg,#0f766e,#1e3a8a)}.more>summary{cursor:pointer;font-weight:700}.more[open]>summary{margin-bottom:10px}.set-hero{min-height:0!important;padding:18px!important}#app .nh+.choicegrid{display:none}</style>');
 const old=menu;menu=()=>{old();home()};
 if(document.querySelector('.logo'))home();
