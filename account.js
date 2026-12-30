@@ -33,6 +33,14 @@ document.head.insertAdjacentHTML('beforeend','<style>.set-hero{min-height:0!impo
 const open_={};
 function fold(sec,title){const d=document.createElement('details');d.className='section set';d.open=!!open_[title];d.ontoggle=()=>open_[title]=d.open;
  const m=document.createElement('summary');m.textContent=title;sec.before(d);sec.className='';d.append(m,sec)}
+// هایلایت کشویی برای انتخاب ظاهر برنامه
+document.head.insertAdjacentHTML('beforeend','<style>.slide{position:relative;isolation:isolate}.slide>button[data-u]{background:transparent!important;border-color:transparent!important;box-shadow:none!important}.slide>i{position:absolute;left:0;top:0;z-index:-1;border-radius:999px;background:rgba(255,170,80,.28);border:2px solid #ffd36b;box-sizing:border-box;transition:transform .35s cubic-bezier(.3,1.25,.5,1),width .35s,height .35s}@media (prefers-reduced-motion:reduce){.slide>i{transition:none}}</style>');
+function slider(){
+ const row=app.querySelector('[data-u]')?.parentElement;if(!row||row.classList.contains('slide'))return;
+ row.classList.add('slide');const pill=document.createElement('i');row.append(pill);
+ const move=()=>{const b=row.querySelector('button.on');if(!b||!b.offsetWidth)return;pill.style.width=b.offsetWidth+'px';pill.style.height=b.offsetHeight+'px';pill.style.transform=`translate(${b.offsetLeft}px,${b.offsetTop}px)`};
+ row.addEventListener('click',()=>{requestAnimationFrame(move);setTimeout(move,400)});
+ row.closest('details')?.addEventListener('toggle',move);move()}
 function add(){
  const save_=document.getElementById('save');
  if(!save_||!document.getElementById('name')||document.getElementById('accbtn'))return;
@@ -40,7 +48,7 @@ function add(){
  const name=save_.closest('.section');
  [...app.querySelectorAll('.section')].forEach(x=>fold(x,x===name?'✏️ نام بازیکن':x.textContent.includes('UI')?'🎨 ظاهر برنامه':'⚙️ '+(x.querySelector('b')?.textContent||'سایر')));
  const b=document.createElement('button');b.id='accbtn';b.className='primary';b.textContent='👤 حساب کاربری';b.onclick=accountPage;
- app.querySelector('details.set').before(b)}
+ app.querySelector('details.set').before(b);slider()}
 async function accountPage(){
  frame('<div class="hero set-hero"><b>حساب کاربری</b></div><div class="section" id="account">کمی صبر کن…</div><button class="back" id="back" aria-label="بازگشت"></button>');
  back(settingsPage);
