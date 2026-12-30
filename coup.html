@@ -441,7 +441,7 @@ function dress(){const P=$('#panel');if(!P)return;P.querySelectorAll('button[dat
 const panel0=panel;panel=()=>{panel0();const P=$('#panel');if(!pending&&!aim){P.querySelector('h2')?.parentElement.remove();const nav=P.querySelector('.nav');for(const set of[['aid','coup','income'],['tax','assassinate','exchange','steal']]){const r=document.createElement('div');r.className='row';set.forEach(a=>btn(r,AN[a],null,'','',true).dataset.a=a);P.insertBefore(r,nav)}}dress()};
 const bubble0=bubble;bubble=(id,text)=>{bubble0(id,text);const e=id===0&&$('.bub[data-id="0"]'),m=$('.me');if(e&&m&&innerWidth>innerHeight)e.style.top=m.getBoundingClientRect().top-e.offsetHeight-2+'px'};
 menu();
-</script><style>#net{display:grid;gap:8px}</style>
+</script><style>#net{display:grid;gap:8px;color:#3a2010}#net input#code{background:#fff;color:#111;border:3px solid #8f1425;font-size:28px;text-align:center;direction:ltr;height:58px}</style>
 <script src="vendor-supabase.js"></script><script src="supabase.js"></script><script src="coup-net.js"></script>
 <script>
 (()=>{
@@ -474,7 +474,7 @@ async function join(code){code=String(code).replace(/[۰-۹]/g,d=>d.charCodeAt(0
   const a=st.asks[seat];if(a&&a.n!==asked){asked=a.n;q=q.then(async()=>{if(room!==r||!G)return;const x={...a.q};if(x.who!==undefined)x.who=R(x.who);
     const v=await human.decide({me:0,cards:a.cards,players:rot(G.players.map(p=>({coins:p.coins,n:live(p).length,claims:p.claims,dead:p.cards.filter(c=>c.dead).map(c=>c.r)})),0)},x);
     const out=v&&v.a&&v.t!==undefined?{a:v.a,t:(v.t+seat)%5}:v;put(inp,{name:uname(),n:a.n,j:JSON.stringify({n:a.n,v:out===undefined?null:out})})})}})}
-let code='';const ask0=()=>{modal('<h2>بازی آنلاین</h2><div id="net"><input id="code" inputmode="numeric" maxlength="4" placeholder="کد اتاق"></div>',[['ساخت اتاق',host,1],['پیوستن با کد',()=>join(box.value)],['بستن']]);const box=$('#code')};
+let code='';const ask0=()=>{modal('<h2>بازی آنلاین</h2><div id="net"><label for="code">برای ورود، کد ۴ رقمی را در کادر سفید بنویس:</label><input id="code" inputmode="numeric" maxlength="4" placeholder="_ _ _ _"></div>',[['ساخت اتاق',host,1],['پیوستن با کد',()=>join(box.value)],['بستن']]);const box=$('#code')};
 const menuA=menu;menu=(...a)=>{room=null;menuA(...a);const m=app.querySelector('.menu');if(m){const b=document.createElement('button');b.className='hot';b.textContent='بازی آنلاین با دوستان';b.onclick=ask0;m.prepend(b)}};menu();
 })();
 </script><a id="vbhome" href="index.html" style="position:fixed;z-index:99;left:8px;top:calc(8px + env(safe-area-inset-top,0px));padding:6px 10px;border:1px solid #a8843c;border-radius:20px;background:#150807cc;color:#f3d98a;text-decoration:none;font:700 13px Vazirmatn,sans-serif">🏠</a>
