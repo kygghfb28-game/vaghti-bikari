@@ -38,8 +38,8 @@ const SKIN='<circle cx="20" cy="22" r="8" fill="#f1c9a0"/><path d="M16 21h2M22 2
 const COURT={K:'<path d="M5 50q1-18 15-18t15 18z" fill="#9e2a2a"/>'+SKIN+'<path d="M13 24q7 15 14 0-7 5-14 0z" fill="#3a2417"/><path d="M11 15V3l5 5 4-7 4 7 5-5v12z" fill="#e8b12f"/>',
 Q:'<path d="M9 34Q6 8 20 9t11 25z" fill="#1c7c80"/><path d="M5 50q1-17 15-17t15 17z" fill="#1c7c80"/>'+SKIN+'<path d="M17 26q3 2 6 0" stroke="#b3243b" fill="none"/><path d="M13 14l3-6 4 4 4-4 3 6z" fill="#e8b12f"/>',
 J:'<path d="M5 50q1-18 15-18t15 18z" fill="#2b5c9e"/>'+SKIN+'<path d="M11 17q0-13 9-14t9 14z" fill="#8a8f98"/><path d="M11 17h18M34 6v44" stroke="#6b4a22" stroke-width="2"/><path d="M34 1l3 8h-6z" fill="#8a8f98"/>'};
-let ui='modern';try{ui=localStorage.getItem('vb-ui')||ui}catch(e){}document.body.classList.toggle('modern',ui!=='simple');document.body.classList.toggle('glass',ui==='liquid');
-const UIS={simple:'ساده',modern:'مدرن',liquid:'لیکویید'};
+let ui='modern';try{ui=localStorage.getItem('vb-ui')||ui}catch(e){}if(ui==='simple')ui='modern';document.body.classList.toggle('modern',ui!=='simple');document.body.classList.toggle('glass',ui==='liquid');
+const UIS={modern:'مدرن',liquid:'لیکویید'};
 function uiMarkup(){return `<div class="section"><b>حالت UI</b><div class="themes">${Object.entries(UIS).map(([k,v])=>`<button data-u="${k}" class="${k===ui?'on':''}">${v}</button>`).join('')}</div></div>`}
 function bindUi(){document.querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>{ui=b.dataset.u;document.body.classList.toggle('modern',ui!=='simple');document.body.classList.toggle('glass',ui==='liquid');try{localStorage.setItem('vb-ui',ui)}catch(e){}document.querySelectorAll('[data-u]').forEach(x=>x.classList.toggle('on',x===b))})}
 const fa=n=>Number(n).toLocaleString('fa-IR');
