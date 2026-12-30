@@ -62,3 +62,28 @@ if(document.querySelector('.logo'))home();
 document.head.insertAdjacentHTML('beforeend','<style>#app .g button.go{background:#fff!important;color:#7a1430!important}#app .coup button.go{background:#ffd98a!important;color:#3a0a16!important}#app .nav button{border:0!important;box-shadow:none!important}#app .nav button:not(.on){background:transparent!important}</style>');
 
 document.head.insertAdjacentHTML('beforeend','<style>#app:has(.nav){padding-bottom:100px!important}</style>');
+// مرحلهٔ ۳: میز بازی جمع‌وجور
+document.head.insertAdjacentHTML('beforeend',`<style>
+#app:has(.game-head){padding-bottom:8px!important}
+#app:has(.game-head) .game-head{display:flex;gap:5px;flex-wrap:nowrap;align-items:center;margin:0 0 8px;padding-right:58px;min-height:46px}
+#app:has(.game-head) .game-head .pill{margin:0;padding:6px 8px;font-size:.76rem;white-space:nowrap;min-height:0}
+#app .table{padding:8px;min-height:0;margin:0}
+#app .table .seatrow{gap:6px;margin:0}
+#app .table .seat{padding:6px 4px;min-height:0;border-radius:16px}
+#app .table .seat .av{width:32px;height:32px;font-size:20px;line-height:32px}
+#app .table .seat .status{font-size:.68rem}
+#app .table .seat .minis,#app .table .seat .badgeletter{transform:scale(.75)}
+#app .table [data-seat="0"]{display:flex;align-items:center;gap:8px;padding:4px 12px;width:max-content;max-width:100%}
+#app .table [data-seat="0"] .status,#app .table [data-seat="0"] .minis{display:none}
+#app .table .center-table{margin:6px auto;padding:6px;min-height:0}
+#app .table .spoons{margin:2px 0;min-height:0;zoom:.72}
+#app .table .turnmsg{margin:4px 0 0;font-size:.85rem}
+#app .table #bluff{margin:2px;padding:5px 14px}
+#app .hand-wrap{margin:8px 0 0;padding:10px}
+#app .hand-wrap .hand{margin:4px 0;min-height:0}
+#app:has(.game-head)>.muted,#app:has(.game-head) .footer{display:none}
+#app:has(.game-head) .log{max-height:2.9em;overflow:auto;font-size:.8rem;line-height:1.45}
+#app:has(.game-head) .section:has(.log){padding:8px;margin-top:8px}
+#app:has(.game-head) .section:has(.log)>:not(.log){display:none}
+</style>`);
+(()=>{let inGame=false;const f=frame;frame=c=>{f(c);const now=c.includes('class="table"');if(now&&!inGame)scrollTo(0,0);inGame=now}})();
