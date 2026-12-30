@@ -5,7 +5,7 @@ function add(){
  if(!card||card.querySelector('#cplay'))return;
  card.querySelector('.muted').outerHTML='<button class="primary" id="cplay">▶️ شروع بازی</button>';
  card.querySelector('div').textContent='👑🗡️';card.querySelector('.acc-head span').textContent='👑🗡️ کودتا';
- card.querySelector('#cplay').onclick=()=>{location.href='coup.html?v='+Date.now()};
+ card.querySelector('#cplay').onclick=()=>{location.href='coup.html?v=16'};
 }
 const base=frame;frame=c=>{base(c);add()};add();
 })();
@@ -31,11 +31,7 @@ function add(){
   el.classList.add('acc');if(!i)el.classList.add('open');
   el.insertAdjacentHTML('beforeend',`<div class="acc-head" role="button" tabindex="0"><span>${names[i]}</span><span>▾</span></div>`);
  });
- cards.forEach(card=>card.querySelector('.acc-head').onclick=()=>{
-  const h=cards.map(c=>c.offsetHeight);cards.forEach(c=>c.classList.toggle('open',c===card));
-  cards.forEach((c,i)=>{const n=c.offsetHeight;if(n===h[i]||!c.animate)return;c.style.overflow='hidden';
-   c.animate([{height:h[i]+'px',minHeight:0},{height:n+'px',minHeight:0}],{duration:320,delay:i*70,fill:'backwards',easing:'ease-in-out'}).onfinish=()=>c.style.overflow=''});
- });
+ cards.forEach(card=>card.querySelector('.acc-head').onclick=()=>vbSlide(cards,card));
  app.querySelector('#readcoup').onclick=page;
 }
 const base=frame;frame=c=>{base(c);add()};

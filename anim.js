@@ -1,3 +1,15 @@
+// smooth accordion shared by the menu and the rules page
+window.vbSlide=(cards,card)=>{
+ if(card.classList.contains('open'))return;
+ const snap=c=>{const s=getComputedStyle(c);return{height:c.offsetHeight+'px',paddingTop:s.paddingTop,paddingBottom:s.paddingBottom,minHeight:0}};
+ const from=cards.map(snap);cards.forEach(c=>c.getAnimations().forEach(a=>a.cancel()));
+ cards.forEach(c=>c.classList.toggle('open',c===card));
+ cards.forEach((c,i)=>{const to=snap(c);if(to.height===from[i].height)return;c.style.overflow='hidden';
+  const o={duration:460,easing:'cubic-bezier(.4,0,.2,1)'};
+  c.animate([from[i],to],o).onfinish=()=>c.style.overflow='';
+  [...c.children].forEach(x=>{if(getComputedStyle(x).display!=='none')x.animate([{opacity:0},{opacity:0,offset:.25},{opacity:1}],o)})});
+};
+(()=>{const s=document.createElement('style');s.textContent='#app .acc,#app .acc>.primary,#app .acc>b,#app .acc>.muted{animation:none!important}#app .acc{transition:opacity .3s}';document.head.appendChild(s)})();
 // page switch + shrinking card / popup animations
 (()=>{
 if(!Element.prototype.animate||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
@@ -33,11 +45,7 @@ function setup(){
   el.classList.add('acc');if(!i)el.classList.add('open');
   el.insertAdjacentHTML('beforeend',`<div class="acc-head" role="button" tabindex="0"><span>${GAMES[i][0]} ${GAMES[i][1]}</span><span>▾</span></div>`);
   return el});
- cards.forEach(card=>card.querySelector('.acc-head').onclick=()=>{
-  const old=cards.map(c=>c.offsetHeight);cards.forEach(c=>c.classList.toggle('open',c===card));
-  if(!card.animate)return;
-  cards.forEach((c,i)=>{const h=c.offsetHeight;if(h===old[i])return;c.style.overflow='hidden';
-   c.animate([{height:old[i]+'px',minHeight:0},{height:h+'px',minHeight:0}],{duration:320,delay:i*70,fill:'backwards',easing:'ease-in-out'}).onfinish=()=>c.style.overflow=''})});
+ cards.forEach(card=>card.querySelector('.acc-head').onclick=()=>vbSlide(cards,card));
 }
 const base=frame;frame=c=>{base(c);setup()};setup();
 })();
