@@ -498,4 +498,5 @@ function check(){busy=false;const t=document.body.textContent.replace(/\s+/g,' '
 new MutationObserver(()=>{if(!busy){busy=true;requestAnimationFrame(check)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
 })();
 </script>
+<script>if(new URLSearchParams(location.search).get('online'))setTimeout(()=>{const b=[...document.querySelectorAll('button')].find(e=>e.textContent.includes('بازی آنلاین با دوستان'));b&&b.click()},300)</script>
 </body></html>

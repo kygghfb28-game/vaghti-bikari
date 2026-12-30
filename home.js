@@ -19,17 +19,29 @@ const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){ret
 const play=k=>{try{localStorage.setItem('vb-last',JSON.stringify(k))}catch(e){}k==='coup'?location.href='coup.html?v='+Date.now():modePage()};
 const nav=on=>`<nav class="nav">${[['home','خانه'],['room','اتاق'],['cup','رکوردها'],['user','پروفایل']].map(([k,t])=>`<button data-go="${k}" class="${k===on?'on':''}">${svg(I[k])}${t}</button>`).join('')}</nav>`;
 function show(html,on){frame(`<div class="nh">${html}</div>${nav(on)}`);
- const act={home:()=>menu(),room:()=>virtualPage(),cup:records,user:()=>profile(),set:()=>settingsPage(),help:()=>rulesPage(),spoon:()=>play('spoon'),coup:()=>play('coup')};
+ const act={home:()=>menu(),room:rooms,cup:records,user:me,help,friends:()=>virtualPage(),net:()=>location.href='coup.html?online=1&v='+Date.now(),rs:()=>{rulesPage();app.querySelector('.muted')?.remove();back(help);top_()},rc:()=>{show(`<div class="nh-top"><h1>قوانین کودتا</h1><button class="ib" data-go="help">←</button></div><div class="rec">${COUP}</div>`,'home')},spoon:()=>play('spoon'),coup:()=>play('coup')};
  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>act[b.dataset.go]())}
 function home(){const last=get('vb-last',null);
- show(`<div class="nh-top"><h1>وقتی بیکاری</h1><button class="ib" data-go="help" aria-label="قوانین">${svg(I.help)}</button><button class="ib" data-go="set" aria-label="تنظیمات">${svg(I.gear)}</button></div>
+ show(`<div class="nh-top"><h1>وقتی بیکاری</h1><button class="ib" data-go="help" aria-label="قوانین">${svg(I.help)}</button></div>
  ${last?`<button class="cont" data-go="${last}">${svg(I[last==='coup'?'crown':'spoon'])}<span>ادامه بده: <b>${last==='coup'?'کودتا':'قاشق'}</b></span></button>`:''}
- <section class="g spoon">${svg(I.spoon)}<h2>قاشق</h2><p>۲ تا ۶ نفر · سرعت و حواس‌جمعی</p><div class="row2"><button class="go" data-go="spoon">شروع بازی</button><button data-go="room">با دوستان</button></div></section>
+ <section class="g spoon">${svg(I.spoon)}<h2>قاشق</h2><p>۲ تا ۶ نفر · سرعت و حواس‌جمعی</p><div class="row2"><button class="go" data-go="spoon">شروع بازی</button><button data-go="friends">با دوستان</button></div></section>
  <section class="g coup">${svg(I.crown)}<h2>کودتا</h2><p>۲ تا ۶ نفر · بلوف و سیاست</p><div class="row2"><button class="go" data-go="coup">ورود به دربار</button></div></section>`,'home')}
 function records(){const h=get('vb-history',[]),v=get('vb-full-game',{});
  show(`<div class="nh-top"><h1>رکوردها</h1></div><div class="rec">امتیاز: <b>${fa(v.score||0)}</b> · رکورد: <b>${fa(v.best||0)}</b></div>${h.slice(0,10).map(x=>`<div class="rec">${String(x.why||'').replace(/</g,'&lt;')}</div>`).join('')||'<div class="rec">هنوز دستی ثبت نشده. یک بازی شروع کن!</div>'}`,'cup')}
+const top_=()=>{scrollTo(0,0);app.scrollTop=0};
+const COUP='<p>هر بازیکن ۲ کارت نفوذ پنهان و ۲ سکه دارد. آخرین بازمانده برنده است.</p><p><b>درآمد:</b> ۱ سکه. <b>کمک خارجی:</b> ۲ سکه، داروغه مسدود می‌کند. <b>کودتا:</b> ۷ سکه، حذف یک نفوذ، بدون دفاع. با ۱۰ سکه اجباری است.</p><p><b>داروغه:</b> مالیات ۳ سکه.<br><b>آدم کش:</b> ترور با ۳ سکه.<br><b>یاغی:</b> دزدی تا ۲ سکه.<br><b>جادوگر:</b> تعویض کارت و مسدود کردن دزدی.<br><b>شاهدخت:</b> مسدود کردن ترور.</p><p>می‌توانی بلوف بزنی. بازندهٔ چالش یک نفوذ از دست می‌دهد.</p>';
+const pick=(title,a,b,on)=>show(`<div class="nh-top"><h1>${title}</h1></div><section class="g spoon">${svg(I.spoon)}<h2>قاشق</h2><div class="row2"><button class="go" data-go="${a}">انتخاب قاشق</button></div></section><section class="g coup">${svg(I.crown)}<h2>کودتا</h2><div class="row2"><button class="go" data-go="${b}">انتخاب کودتا</button></div></section>`,on);
+function help(){pick('قوانین کدام بازی؟','rs','rc','home');top_()}
+function rooms(){pick('اتاق برای کدام بازی؟','friends','net','room')}
+// پروفایل = آواتار + همهٔ تنظیمات
+function me(){settingsPage();const h=app.querySelector('.hero');if(h)h.innerHTML='<b>پروفایل</b>';
+ const b=document.createElement('button');b.className='secondary';b.textContent='🖼 تغییر آواتار';b.onclick=()=>profile();h?.after(b);
+ app.insertAdjacentHTML('beforeend',nav('user'));
+ const act={home:()=>menu(),room:rooms,cup:records,user:me};app.querySelectorAll('.nav [data-go]').forEach(x=>x.onclick=()=>act[x.dataset.go]());app.style.paddingBottom=''}
 const old=menu;menu=()=>{old();home()};
 if(document.querySelector('.logo'))home();
 })();
 // سبک‌های عمومی برنامه نباید دکمه‌های خانه را کم‌رنگ کنند
 document.head.insertAdjacentHTML('beforeend','<style>#app .g button.go{background:#fff!important;color:#7a1430!important}#app .coup button.go{background:#ffd98a!important;color:#3a0a16!important}#app .nav button{border:0!important;box-shadow:none!important}#app .nav button:not(.on){background:transparent!important}</style>');
+
+document.head.insertAdjacentHTML('beforeend','<style>#app:has(.nav){padding-bottom:100px!important}</style>');
