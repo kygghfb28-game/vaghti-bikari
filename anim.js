@@ -62,3 +62,23 @@ function mark(){
 }
 const base=frame;frame=c=>{base(c);mark()};mark();
 })();
+
+// own logo in place of the gamepad emoji
+(()=>{
+const LOGO=`<svg class="vblogo" viewBox="0 0 200 130" width="200" height="130" role="img" aria-label="وقتی بیکاری">
+<defs><linearGradient id="vbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd166"/><stop offset=".5" stop-color="#ff7a3d"/><stop offset="1" stop-color="#e11d48"/></linearGradient></defs>
+<g stroke="#fff3d6" stroke-width="3" stroke-linecap="round"><path d="M28 30L14 20M24 46H8M172 30l14-10M176 46h16"/></g>
+<path d="M62 24C80 16 88 30 100 30s20-14 38-6c22 9 32 48 34 76 1 22-19 28-32 12l-17-20H77l-17 20c-13 16-33 10-32-12 2-28 12-67 34-76Z" fill="url(#vbg)" stroke="#fff3d6" stroke-width="4" stroke-linejoin="round"/>
+<path d="M66 38q-18 4-25 28" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".45"/>
+<path d="M61 46h12v11h11v12H73v11H61V69H50V57h11Z" fill="#0a1526"/>
+<g font-size="17" text-anchor="middle" font-weight="700">${[['♠',137,52,'#0a1526'],['♥',153,68,'#c4123f'],['♣',137,84,'#0a1526'],['♦',121,68,'#c4123f']].map(([s,x,y,c],i)=>`<g class="vbk" style="animation-delay:${i*.25}s"><circle cx="${x}" cy="${y}" r="10" fill="#fff8ea"/><text x="${x}" y="${y+6}" fill="${c}">${s}&#xFE0E;</text></g>`).join('')}</g>
+<g transform="translate(100 56) rotate(35)" fill="#f4f7ff" stroke="#0a1526" stroke-width="2"><path d="M-3 0h6l2 30q-5 8-10 0Z"/><ellipse cy="-9" rx="9" ry="13"/></g>
+</svg>`;
+const css=document.createElement('style');css.textContent=`
+.vblogo{display:block;margin:0 auto;max-width:70%;filter:drop-shadow(0 10px 18px #ff6b4a66);animation:vbbob 3s ease-in-out infinite}
+@keyframes vbbob{50%{translate:0 -8px;rotate:-3deg}}
+.vbk{animation:vbkey 2s ease-in-out infinite}@keyframes vbkey{15%{transform:translateY(3px)}30%{transform:none}}`;
+document.head.appendChild(css);
+function logo(){if(!app.querySelector('#play'))return;const d=[...app.children].find(e=>e.textContent.trim()==='🎮');if(d){d.removeAttribute('style');d.innerHTML=LOGO}}
+const base=frame;frame=c=>{base(c);logo()};logo();
+})();
