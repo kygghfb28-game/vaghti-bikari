@@ -38,6 +38,23 @@ function me(){settingsPage();const h=app.querySelector('.hero');if(h)h.innerHTML
  const b=document.createElement('button');b.className='secondary';b.textContent='🖼 تغییر آواتار';b.onclick=()=>profile();h?.after(b);
  app.insertAdjacentHTML('beforeend',nav('user'));
  const act={home:()=>menu(),room:rooms,cup:records,user:me};app.querySelectorAll('.nav [data-go]').forEach(x=>x.onclick=()=>act[x.dataset.go]());app.style.paddingBottom=''}
+// مرحلهٔ ۲: انتخاب حالت
+const mode0=modePage;modePage=(...a)=>{mode0(...a);const bot=app.querySelector('#bot'),net=app.querySelector('#virtual');if(!bot||!net)return;
+ app.querySelector('.hero')?.remove();bot.parentElement.style.display='none';
+ bot.parentElement.insertAdjacentHTML('beforebegin',`<div class="nh"><div class="nh-top"><h1>قاشق؛ چطور بازی کنیم؟</h1></div>
+ <section class="g spoon">${svg(I.spoon)}<h2>تک‌نفره</h2><p>با بات‌ها · بدون اینترنت</p><div class="row2"><button class="go" data-m="bot">شروع</button></div></section>
+ <section class="g net">${svg(I.room)}<h2>با دوستان</h2><p>اتاق بساز یا با کد وارد شو</p><div class="row2"><button class="go" data-m="virtual">ادامه</button></div></section></div>`);
+ app.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>app.querySelector('#'+b.dataset.m).click())};
+// مرحلهٔ ۲: اتاق؛ ورود در بالا، تنظیمات فرعی جمع‌شده
+let more=false;
+const virt0=virtualPage;virtualPage=(...a)=>{virt0(...a);const join=app.querySelector('#join'),create=app.querySelector('#create');if(!join||!create||app.querySelector('.more'))return;
+ const js=join.closest('.section'),cs=create.closest('.section');cs.before(js);
+ app.querySelector('.hero')?.classList.add('set-hero');
+ const d=document.createElement('details');d.className='section more';d.open=more;d.ontoggle=()=>more=d.open;d.innerHTML='<summary>⚙️ طرح میز و تعداد دور</summary>';
+ const t=cs.querySelector('.themes')?.closest('.section'),r=cs.querySelector('#rn')?.closest('.section')?.parentElement;
+ [t,r].forEach(x=>x&&d.append(x));create.before(d);
+ const code=app.querySelector('#joincode');code.addEventListener('input',()=>{const v=code.value.replace(/[۰-۹]/g,c=>c.charCodeAt(0)-1776).replace(/[٠-٩]/g,c=>c.charCodeAt(0)-1632);if(v!==code.value)code.value=v})};
+document.head.insertAdjacentHTML('beforeend','<style>.g.net{background:linear-gradient(135deg,#0f766e,#1e3a8a)}.more>summary{cursor:pointer;font-weight:700}.more[open]>summary{margin-bottom:10px}.set-hero{min-height:0!important;padding:18px!important}#app .nh+.choicegrid{display:none}</style>');
 const old=menu;menu=()=>{old();home()};
 if(document.querySelector('.logo'))home();
 })();
