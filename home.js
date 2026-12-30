@@ -87,3 +87,34 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 #app:has(.game-head) .section:has(.log)>:not(.log){display:none}
 </style>`);
 (()=>{let inGame=false;const f=frame;frame=c=>{f(c);const now=c.includes('class="table"');if(now&&!inGame)scrollTo(0,0);inGame=now}})();
+// مرحلهٔ ۴: صفحهٔ نتیجهٔ تمام‌صفحه
+document.head.insertAdjacentHTML('beforeend',`<style>
+#res{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;overflow:auto;background:radial-gradient(circle at 50% 25%,#7a2a12,#120a18 70%);color:#fff;text-align:center;animation:rin .4s}
+#res.lose{background:radial-gradient(circle at 50% 25%,#1e3a6a,#080d1a 70%)}
+#res .cupx{font-size:96px;line-height:1;animation:rpop .7s cubic-bezier(.3,1.6,.5,1)}#res h1{margin:0;font-size:2.4rem;color:#ffd36b}
+#res ol{list-style:none;padding:0;margin:0;width:100%;max-width:340px;display:grid;gap:8px}
+#res li{display:flex;justify-content:space-between;gap:8px;padding:12px 16px;border-radius:16px;background:#ffffff14;animation:rin .5s both}
+#res li:first-child{background:linear-gradient(90deg,#d4912f,#ffd36b);color:#3a1a00;font-weight:800}
+#res button{font:inherit;width:100%;max-width:340px;padding:14px;border-radius:16px;border:0;font-weight:800;cursor:pointer;background:#fff;color:#7a1430}#res button.alt{background:#ffffff22;color:#fff}
+#res .fall{position:fixed;top:-30px;font-size:22px;animation:rfall linear forwards;pointer-events:none}
+@keyframes rin{from{opacity:0;translate:0 20px}}@keyframes rpop{from{scale:.2;rotate:-25deg}}@keyframes rfall{to{transform:translateY(110vh) rotate(500deg)}}
+@media (prefers-reduced-motion:reduce){#res *{animation:none!important}#res .fall{display:none}}
+</style>`);
+(()=>{let shown=null;
+const esc=t=>String(t).replace(/[&<>]/g,c=>'&#'+c.charCodeAt(0)+';');
+function result(){
+ if(!game||game.phase!=='ended'){if(!game||game.phase!=='ended'){document.getElementById('res')?.remove();shown=null}return}
+ if(shown===game||!document.getElementById('againGame'))return;shown=game;
+ const list=[...game.players].sort((a,b)=>(!!a.eliminated-!!b.eliminated)||((a.letters||0)-(b.letters||0))),win=!!list[0]?.isHuman;
+ document.getElementById('res')?.remove();
+ const d=document.createElement('div');d.id='res';d.className=win?'win':'lose';
+ d.innerHTML=`<div class="cupx">${win?'🏆':'🥄'}</div><h1>${win?'بردی!':'این دست را باختی'}</h1><div>${win?'آخرین قاشق مال تو شد':'برنده: '+esc(list[0]?.name||'')}</div>
+ <ol>${list.map((p,i)=>`<li style="animation-delay:${i*.12}s"><span>${['🥇','🥈','🥉'][i]||fa(i+1)} ${esc(p.name)}</span><span>${fa(p.letters||0)} حرف</span></li>`).join('')}</ol>
+ <button data-r="againGame">بازی دوباره</button><button class="alt" data-r="mainMenu">منوی اصلی</button>
+ ${win?Array.from({length:35},(_,i)=>`<i class="fall" style="left:${Math.random()*100}%;animation-duration:${2+Math.random()*2}s;animation-delay:${Math.random()}s">${['✨','🎉','🥄','⭐'][i%4]}</i>`).join(''):''}`;
+ document.body.append(d);
+ d.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{d.remove();document.getElementById(b.dataset.r)?.click()});
+}
+// هر بار که صفحه عوض می‌شود بررسی می‌کنیم
+new MutationObserver(()=>setTimeout(result,0)).observe(app,{childList:true});
+})();
