@@ -483,4 +483,19 @@ const menuA=menu;menu=(...a)=>{room=null;menuA(...a);const m=app.querySelector('
 .box.cfg>h2{font-family:Lalezar,Vazirmatn,sans-serif;font-size:2rem;color:#6d0f1c;text-align:center;border-bottom:1px solid #a8843c66;padding-bottom:8px}
 .box.cfg button.opt{display:flex!important;justify-content:space-between;align-items:center;width:100%;border:1px solid #a8843c77;border-radius:14px;background:linear-gradient(#3a1a14,#150807);color:#f3e6c4}
 .box.cfg button.opt b{min-width:76px;padding:3px 10px;border-radius:20px;background:#8f1424;border:1px solid #d4af5f;color:#ffe9b0;font-size:.9em}
-.box.cfg button.opt.off b{background:#221517;border-color:#6b5a3a;color:#a89a85}</style></body></html>
+.box.cfg button.opt.off b{background:#221517;border-color:#6b5a3a;color:#a89a85}</style><style>#fx{position:fixed;inset:0;pointer-events:none;z-index:99999;overflow:hidden}#fx.hit{background:radial-gradient(circle,transparent 30%,rgba(143,20,37,.75));animation:fxfade 1.5s forwards}#fx .sl{position:absolute;top:50%;left:-20%;width:140%;height:6px;background:linear-gradient(90deg,transparent,#fff,#d4af5f,transparent);box-shadow:0 0 18px #d4af5f;transform:rotate(-28deg) scaleX(0);animation:fxsl .45s ease-out forwards}#fx .tx{position:absolute;top:38%;width:100%;text-align:center;font:900 64px Vazirmatn,Tahoma;color:#ffd36b;text-shadow:0 4px 0 #6b0f1c,0 0 30px #000;animation:fxpop 1.5s forwards}#fx .fall{position:absolute;top:-40px;font-size:26px;animation:fxfall linear forwards}@keyframes fxsl{to{transform:rotate(-28deg) scaleX(1)}}@keyframes fxpop{0%{transform:scale(2.5);opacity:0}20%{transform:scale(1);opacity:1}80%{opacity:1}100%{opacity:0}}@keyframes fxfade{70%{opacity:1}100%{opacity:0}}@keyframes fxfall{to{transform:translateY(110vh) rotate(540deg)}}@keyframes fxshake{20%,60%{translate:-8px 3px}40%,80%{translate:8px -3px}}body.fxshake{animation:fxshake .5s}@media (prefers-reduced-motion:reduce){#fx,body.fxshake{animation:none!important}#fx .fall,#fx .sl{display:none}}</style>
+<script>
+// افکت کودتا و پیروزی
+(()=>{let coups=0,won=false,busy;
+function fx(cls,html,ms){document.getElementById('fx')?.remove();const d=document.createElement('div');d.id='fx';d.className=cls;d.innerHTML=html;document.documentElement.append(d);setTimeout(()=>d.remove(),ms)}
+function check(){busy=false;const t=document.body.textContent.replace(/\s+/g,' ');
+ const scripts=[...document.body.querySelectorAll('script')].map(s=>s.textContent.replace(/\s+/g,' ')).join(' ');
+ const count=x=>x.split('کودتا کرد').length-1,n=count(t)-count(scripts);
+ const w=[...document.querySelectorAll('h1')].some(h=>h.textContent.startsWith('پیروزی'));
+ if(n>coups){fx('hit','<div class="sl"></div><div class="tx">⚔️ کودتا!</div>',1600);document.body.classList.add('fxshake');setTimeout(()=>document.body.classList.remove('fxshake'),550);navigator.vibrate?.([80,40,120])}
+ if(w&&!won)fx('win',Array.from({length:45},(_,i)=>`<span class="fall" style="left:${Math.random()*100}%;animation-duration:${2+Math.random()*2}s;animation-delay:${Math.random()}s">${['👑','✨','🪙','⚜️'][i%4]}</span>`).join(''),5000);
+ coups=n;won=w}
+new MutationObserver(()=>{if(!busy){busy=true;requestAnimationFrame(check)}}).observe(document.body,{childList:true,subtree:true,characterData:true});
+})();
+</script>
+</body></html>
