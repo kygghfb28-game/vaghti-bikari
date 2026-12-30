@@ -5,7 +5,7 @@ function add(){
  if(!card||card.querySelector('#cplay'))return;
  card.querySelector('.muted').outerHTML='<button class="primary" id="cplay">▶️ شروع بازی</button>';
  card.querySelector('div').textContent='👑🗡️';card.querySelector('.acc-head span').textContent='👑🗡️ کودتا';
- card.querySelector('#cplay').onclick=()=>{location.href='coup.html?v=15'};
+ card.querySelector('#cplay').onclick=()=>{location.href='coup.html?v=16'};
 }
 const base=frame;frame=c=>{base(c);add()};add();
 })();

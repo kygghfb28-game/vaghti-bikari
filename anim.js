@@ -63,21 +63,29 @@ function mark(){
 const base=frame;frame=c=>{base(c);mark()};mark();
 })();
 
-// own logo in place of the gamepad emoji
+// own gamepad logo, one look per UI style (no game pieces on it)
 (()=>{
-const LOGO=`<svg class="vblogo" viewBox="0 0 200 130" width="200" height="130" role="img" aria-label="وقتی بیکاری">
-<defs><linearGradient id="vbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd166"/><stop offset=".5" stop-color="#ff7a3d"/><stop offset="1" stop-color="#e11d48"/></linearGradient></defs>
-<g stroke="#fff3d6" stroke-width="3" stroke-linecap="round"><path d="M28 30L14 20M24 46H8M172 30l14-10M176 46h16"/></g>
-<path d="M62 24C80 16 88 30 100 30s20-14 38-6c22 9 32 48 34 76 1 22-19 28-32 12l-17-20H77l-17 20c-13 16-33 10-32-12 2-28 12-67 34-76Z" fill="url(#vbg)" stroke="#fff3d6" stroke-width="4" stroke-linejoin="round"/>
-<path d="M66 38q-18 4-25 28" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".45"/>
-<path d="M61 46h12v11h11v12H73v11H61V69H50V57h11Z" fill="#0a1526"/>
-<g font-size="17" text-anchor="middle" font-weight="700">${[['♠',137,52,'#0a1526'],['♥',153,68,'#c4123f'],['♣',137,84,'#0a1526'],['♦',121,68,'#c4123f']].map(([s,x,y,c],i)=>`<g class="vbk" style="animation-delay:${i*.25}s"><circle cx="${x}" cy="${y}" r="10" fill="#fff8ea"/><text x="${x}" y="${y+6}" fill="${c}">${s}&#xFE0E;</text></g>`).join('')}</g>
-<g transform="translate(100 56) rotate(35)" fill="#f4f7ff" stroke="#0a1526" stroke-width="2"><path d="M-3 0h6l2 30q-5 8-10 0Z"/><ellipse cy="-9" rx="9" ry="13"/></g>
-</svg>`;
+const BODY='M62 24C80 16 88 30 100 30s20-14 38-6c22 9 32 48 34 76 1 22-19 28-32 12l-17-20H77l-17 20c-13 16-33 10-32-12 2-28 12-67 34-76Z';
+const LOGO=`<svg class="vblogo" viewBox="0 0 200 140" width="200" height="140" role="img" aria-label="وقتی بیکاری">
+<defs><linearGradient id="vbm" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset=".5" stop-color="#f0516b"/><stop offset="1" stop-color="#14808f"/></linearGradient>
+<linearGradient id="vbl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".65"/><stop offset=".45" stop-color="#fff" stop-opacity=".18"/><stop offset="1" stop-color="#9fe8ff" stop-opacity=".35"/></linearGradient></defs>
+<path class="pad" d="${BODY}"/><path class="shine" d="M66 37q-18 5-24 30"/>
+<path class="dp" d="M58 46h12v11h11v12H70v11H58V69H47V57h11Z"/>
+${[[141,48],[155,62],[141,76],[127,62]].map(([x,y],i)=>`<circle class="btn b${i} vbk" style="animation-delay:${i*.25}s" cx="${x}" cy="${y}" r="7.5"/>`).join('')}
+<circle class="st" cx="86" cy="84" r="9"/><circle class="st" cx="116" cy="84" r="9"/></svg>`;
+const M='body.modern:not(.glass)',L='body.glass';
 const css=document.createElement('style');css.textContent=`
-.vblogo{display:block;margin:0 auto;max-width:70%;filter:drop-shadow(0 10px 18px #ff6b4a66);animation:vbbob 3s ease-in-out infinite}
+.vblogo{display:block;margin:0 auto;max-width:70%;animation:vbbob 3s ease-in-out infinite}
 @keyframes vbbob{50%{translate:0 -8px;rotate:-3deg}}
-.vbk{animation:vbkey 2s ease-in-out infinite}@keyframes vbkey{15%{transform:translateY(3px)}30%{transform:none}}`;
+.vbk{animation:vbkey 2s ease-in-out infinite}@keyframes vbkey{15%{transform:translateY(3px)}30%{transform:none}}
+.vblogo .pad{fill:#12335c;stroke:#3ea6ff;stroke-width:5;stroke-linejoin:round}.vblogo .shine{display:none}
+.vblogo .dp{fill:#eef6ff}.vblogo .btn,.vblogo .st{fill:#ff8a1f}.vblogo .st{fill:#0b2442;stroke:#3ea6ff;stroke-width:3}
+${M} .vblogo{filter:drop-shadow(0 12px 20px #ff6b4a66)}
+${M} .vblogo .pad{fill:url(#vbm);stroke:none}${M} .vblogo .shine{display:block;fill:none;stroke:#fff8;stroke-width:5;stroke-linecap:round}
+${M} .vblogo .dp,${M} .vblogo .st{fill:#0a1526;stroke:none}${M} .vblogo .btn{fill:#fff4e0}
+${L} .vblogo{filter:drop-shadow(0 10px 18px #0006)}
+${L} .vblogo .pad{fill:url(#vbl);stroke:#ffffffcc;stroke-width:2}${L} .vblogo .shine{display:block;fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round}
+${L} .vblogo .dp,${L} .vblogo .btn,${L} .vblogo .st{fill:#ffffffb8;stroke:#fff;stroke-width:1.5}`;
 document.head.appendChild(css);
 function logo(){if(!app.querySelector('#play'))return;const d=[...app.children].find(e=>e.textContent.trim()==='🎮');if(d){d.removeAttribute('style');d.innerHTML=LOGO}}
 const base=frame;frame=c=>{base(c);logo()};logo();
