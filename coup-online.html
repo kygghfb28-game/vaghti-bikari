@@ -1,0 +1,31 @@
+<!doctype html><html lang="fa" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>کودتا آنلاین</title>
+<style>body{margin:0;padding:16px;background:#0b0708;color:#eee;font:16px Vazirmatn,Tahoma,sans-serif}input,button{font:inherit;margin:4px;padding:10px 14px;border-radius:10px;border:1px solid #d4af5f;background:#1c1012;color:#eee}.p{border:1px solid #444;border-radius:12px;padding:8px;margin:6px 0}.turn{border-color:#d4af5f}#err{color:#ff7b7b}</style></head>
+<body><h2>🗡️ کودتا آنلاین</h2><div id="app"><input id="name" placeholder="اسم تو"><input id="code" placeholder="کد اتاق (مثلاً 4821)"><button onclick="join()">ورود</button></div><div id="err"></div>
+<script src="vendor-supabase.js"></script><script src="supabase.js"></script>
+<script>
+const R={duke:'داروغه',assassin:'آدم کش',captain:'یاغی',ambassador:'جادوگر',contessa:'شاهدخت'},A={income:'درآمد',aid:'کمک خارجی',tax:'دریافت مالیات',exchange:'تغییر کارت',steal:'باج گیری',assassinate:'سوء قصد',coup:'کودتا'};
+let code,last,pick;
+const $=id=>document.getElementById(id),esc=t=>t.replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const btn=(t,f)=>`<button onclick="${f}">${t}</button>`,send=(t,a,g)=>`act('${t}',${a?`'${a}'`:null},${g??null})`;
+async function run(f){try{await f();$('err').textContent=''}catch(e){$('err').textContent=e.message}}
+function join(){const n=$('name').value.trim(),c=$('code').value.trim();if(!n||!c)return;run(async()=>{await signIn();await rpc('coup_join',{p_code:c,p_name:n});code=c;await load();poll()})}
+async function poll(){await run(load);setTimeout(poll,1500)}
+function act(t,a,g){pick=null;run(async()=>{await rpc('coup_act',{p_code:code,p_type:t,p_arg:a,p_target:g});await load()})}
+function target(t){pick=t;last='';run(load)}
+async function load(){const s=await rpc('coup_view',{p_code:code}),j=JSON.stringify(s)+pick;if(j===last)return;last=j;
+ const me=s.me,P=s.p,my=P[me],a=s.a,nm=i=>esc(P[i].name),ph=s.phase;
+ let h=`<p>کد اتاق: <b>${esc(code)}</b></p>`+P.map((p,i)=>`<div class="p ${s.turn===i?'turn':''}">${nm(i)}${i===me?' (تو)':''} — 🪙${p.coins} — 🂠${p.n} ${p.d.map(r=>'☠️'+R[r]).join(' ')}</div>`).join('')+`<p>کارت‌های تو: ${my.c.map(r=>R[r]).join('، ')||'—'}</p>`;
+ if(a&&ph!=='over')h+=`<p>${nm(a.by)}: ${A[a.type]}${a.target!=null?' ← '+nm(a.target):''}</p>`;
+ const waited=(s.passed||[]).includes(me),alive=my.n>0;
+ if(ph==='lobby'||ph==='over'){const w=P.find(p=>p.n);if(ph==='over'&&w)h+=`<h3>برنده: ${esc(w.name)}</h3>`;h+=me===0&&P.length>1?btn('شروع بازی',send('start')):'<p>منتظر شروع…</p>'}
+ else if(ph==='act'){if(s.turn!==me)h+=`<p>نوبت ${nm(s.turn)}</p>`;
+  else if(pick)h+=`<p>${A[pick]} روی:</p>`+P.map((p,i)=>i!==me&&p.n?btn(nm(i),send(pick,null,i)):'').join('')+btn('برگشت','target(null)');
+  else h+=Object.keys(A).filter(k=>my.coins>=10?k==='coup':!(k==='coup'&&my.coins<7||k==='assassinate'&&my.coins<3)).map(k=>btn(A[k],['coup','steal','assassinate'].includes(k)?`target('${k}')`:send(k))).join('')}
+ else if(ph==='react'){if(alive&&me!==a.by&&!waited&&(!a.proven||me===a.target)){
+  if(!a.proven&&['tax','assassinate','steal','exchange'].includes(a.type))h+=btn('چالش',send('challenge'));
+  const bl=a.type==='aid'?['duke']:me===a.target?{steal:['captain','ambassador'],assassinate:['contessa']}[a.type]||[]:[];
+  h+=bl.map(r=>btn('مسدود با '+R[r],send('block',r))).join('')+btn('اجازه می‌دهم',send('pass'))}else h+='<p>منتظر بقیه…</p>'}
+ else if(ph==='block'){h+=`<p>${nm(s.block.by)} با ${R[s.block.role]} مسدود کرد</p>`;h+=alive&&me!==s.block.by&&!waited?btn('چالش',send('challenge'))+btn('قبول',send('pass')):'<p>منتظر بقیه…</p>'}
+ else{const who=ph==='lose'?s.lose.who:a.by;h+=who===me?`<p>${ph==='lose'?'کدام کارت بسوزد؟':'کارتی را که پس می‌دهی انتخاب کن'}</p>`+my.c.map((r,i)=>btn(R[r],send('card',i))).join(''):`<p>منتظر ${nm(who)}…</p>`}
+ $('app').innerHTML=h}
+</script></body></html>
