@@ -126,3 +126,19 @@ function result(){
 // هر بار که صفحه عوض می‌شود بررسی می‌کنیم
 new MutationObserver(()=>setTimeout(result,0)).observe(app,{childList:true});
 })();
+
+// مرحلهٔ ۶: رفع ایرادهای تست (گوشی کوچک و اندازهٔ لمس)
+document.head.insertAdjacentHTML('beforeend',`<style>
+#app:has(.game-head){max-width:100%;overflow-x:clip}
+#app:has(.game-head) .game-head .pill{min-height:40px;min-width:40px}
+#app .table #bluff{min-height:40px}
+#app summary{min-height:44px;line-height:36px}
+#app .g button{white-space:nowrap}
+#app:has(.pfh) .back{display:none}
+@media (max-width:360px){
+ #app:has(.game-head){padding-left:6px!important;padding-right:6px!important}
+ #app:has(.game-head) .game-head{gap:3px;flex-wrap:wrap;padding-right:52px}
+ #app:has(.game-head) .table,#app:has(.game-head) .hand-wrap{box-sizing:border-box;max-width:100%}
+ #app:has(.game-head) .table{border-width:6px}
+ #app .g .row2 button{padding-inline:10px}}
+</style>`);
