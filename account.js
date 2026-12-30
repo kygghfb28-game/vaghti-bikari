@@ -28,16 +28,36 @@ async function sync(){
  }catch(e){console.error(e)}
  busy=false}
 sync();setInterval(sync,5000);
-async function add(){
- if(!document.getElementById('save')||!document.getElementById('name')||document.getElementById('account'))return;
- const box=document.createElement('div');box.className='section';box.id='account';box.textContent='حساب…';
- document.getElementById('save').closest('.section').after(box);
+// تنظیمات مرتب: هر بخش یک ردیف بازشو
+document.head.insertAdjacentHTML('beforeend','<style>.set-hero{min-height:0!important;padding:18px!important}details.set>summary{cursor:pointer;font-weight:700;padding:4px}details.set[open]>summary{margin-bottom:10px}.stats{display:flex;gap:8px;text-align:center}.stats div{flex:1}.stats b{display:block;font-size:1.5rem}</style>');
+const open_={};
+function fold(sec,title){const d=document.createElement('details');d.className='section set';d.open=!!open_[title];d.ontoggle=()=>open_[title]=d.open;
+ const m=document.createElement('summary');m.textContent=title;sec.before(d);sec.className='';d.append(m,sec)}
+function add(){
+ const save_=document.getElementById('save');
+ if(!save_||!document.getElementById('name')||document.getElementById('accbtn'))return;
+ app.querySelector('.hero')?.classList.add('set-hero');
+ const name=save_.closest('.section');
+ [...app.querySelectorAll('.section')].forEach(x=>fold(x,x===name?'✏️ نام بازیکن':x.textContent.includes('UI')?'🎨 ظاهر برنامه':'⚙️ '+(x.querySelector('b')?.textContent||'سایر')));
+ const b=document.createElement('button');b.id='accbtn';b.className='primary';b.textContent='👤 حساب کاربری';b.onclick=accountPage;
+ app.querySelector('details.set').before(b)}
+async function accountPage(){
+ frame('<div class="hero set-hero"><b>حساب کاربری</b></div><div class="section" id="account">کمی صبر کن…</div><button class="back" id="back" aria-label="بازگشت"></button>');
+ back(settingsPage);
+ const box=document.getElementById('account');
  let user=null;try{if(localStorage.getItem('vb-acct'))user=(await acc().auth.getSession()).data.session?.user}catch(e){}
+ if(!box.isConnected)return;
  if(user?.email){
-  box.innerHTML='<b>حساب</b><p dir="ltr"></p><button class="primary" id="aout">خروج از حساب</button>';
-  box.querySelector('p').textContent=user.email;
-  box.querySelector('#aout').onclick=async()=>{await acc().auth.signOut({scope:'local'});localStorage.removeItem('vb-acct');localStorage.removeItem('vb-sync');location.reload()};return}
- box.innerHTML='<b>حساب</b><input class="field" id="amail" type="email" dir="ltr" placeholder="email"><input class="field" id="apass" type="password" dir="ltr" placeholder="رمز (حداقل ۶ حرف)"><button class="primary" id="ain">ورود</button><button class="primary" id="aup">ساخت حساب</button><p id="amsg"></p>';
+  let h=[],v={};try{h=JSON.parse(localStorage.getItem('vb-history'))||[];v=JSON.parse(localStorage.getItem('vb-full-game'))||{}}catch(e){}
+  const stat=(n,t)=>`<div><b>${fa(n)}</b>${t}</div>`;
+  box.innerHTML='<p dir="ltr" id="amail"></p><div class="stats">'+stat(v.score||0,'امتیاز')+stat(v.best||0,'رکورد')+stat(h.filter(x=>x.why?.startsWith('بازی را بردی')).length,'برد قاشق')+'</div><button class="primary" id="async">همگام‌سازی الان</button><details class="set"><summary>🔑 تغییر رمز</summary><input class="field" id="anew" type="password" dir="ltr" placeholder="رمز جدید (حداقل ۶ حرف)"><button class="primary" id="achg">ثبت رمز</button></details><button class="secondary" id="aout">خروج از حساب</button><p id="amsg"></p>';
+  const q=x=>box.querySelector(x),msg=t=>q('#amsg').textContent=t;
+  q('#amail').textContent=user.email;
+  q('#async').onclick=async()=>{msg('کمی صبر کن…');await sync();msg(localStorage.getItem('vb-sync')===snap()?'همگام شد ✅':'همگام نشد؛ اینترنت را بررسی کن.')};
+  q('#achg').onclick=async()=>{const password=q('#anew').value;if(password.length<6)return msg('رمز حداقل ۶ حرف باشد.');
+   try{const r=await acc().auth.updateUser({password});msg(r.error?r.error.message:'رمز عوض شد ✅')}catch(e){msg(e.message)}};
+  q('#aout').onclick=async()=>{await sync();await acc().auth.signOut({scope:'local'});localStorage.removeItem('vb-acct');localStorage.removeItem('vb-sync');location.reload()};return}
+ box.innerHTML='<input class="field" id="amail" type="email" dir="ltr" placeholder="email"><input class="field" id="apass" type="password" dir="ltr" placeholder="رمز (حداقل ۶ حرف)"><button class="primary" id="ain">ورود</button><button class="primary" id="aup">ساخت حساب</button><p id="amsg"></p>';
  const go=async isNew=>{
   const email=box.querySelector('#amail').value.trim(),password=box.querySelector('#apass').value,msg=box.querySelector('#amsg');
   if(!email||password.length<6){msg.textContent='ایمیل و رمز حداقل ۶ حرفی را وارد کن.';return}
