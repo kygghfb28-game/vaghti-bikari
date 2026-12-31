@@ -454,7 +454,7 @@ const names=(seats,s)=>{const all=[0,1,2,3,4].map(i=>seats[i]?clean(seats[i].nam
 const create0=createGame;
 createGame=(agents,emit,rng)=>{const r=room;if(!r||!r.host)return create0(agents,emit,rng);
  let g,n=0;const ev=[],asks={},wait={};
- const send=()=>put('rooms/'+r.code,{j:JSON.stringify({seats:r.seats,started:1,ev,asks})});
+ const sent={};const send=()=>{put('rooms/'+r.code,{j:JSON.stringify({seats:r.seats,started:1,ev})});r.seats.forEach((p,s)=>{if(!s||!p)return;const a=asks[s],hand=g.players[s].cards.map(c=>({dead:c.dead,r:c.r})),key=JSON.stringify([a&&a.n,hand]);if(sent[s]!==key){sent[s]=key;put('rooms/'+r.code+'/to/'+p.id,{j:JSON.stringify({...a,after:a?n:0,hand})})}})};
  const push=(k,d)=>{ev.push({n:++n,k,d,turn:g.turnOf,p:g.players.map(p=>({coins:p.coins,claims:p.claims,cards:p.cards.map(c=>({dead:c.dead,r:c.dead?c.r:'duke'}))}))});if(ev.length>25)ev.shift();send()};
  r.reply=(s,m)=>{const w=wait[s];if(w&&m.n===w.n){clearTimeout(w.t);delete wait[s];delete asks[s];w.res(m.v);send()}};
  r.seats.forEach((p,s)=>{if(s&&p)agents[s]={decide:(v,q)=>new Promise(res=>{const id=Date.now()+s;wait[s]={n:id,res,t:setTimeout(()=>r.reply(s,{n:id,v:fallback(q,rot(v.players,s))}),60000)};asks[s]={n:id,q,cards:v.cards};send()})}});
@@ -463,17 +463,19 @@ function watchInputs(){db.collection('rooms/'+room.code+'/in').onSnapshot(q=>{if
 function lobby(){modal(`<h2>کد اتاق: <span dir="ltr">${room.code}</span></h2><p>لینک بازی و این کد را برای دوستانتان بفرستید.</p><p>${room.seats.map(p=>clean(p.name)).join('، ')}</p>`,[...(room.host?[['شروع (جای خالی با ربات)',()=>{room.started=1;names(room.seats,0);start()},1]]:[]),['خروج',()=>{room=null;menu()}]])}
 async function host(){if(!await ready)return fail();room={host:1,code:String(1000+Math.random()*9000|0),seats:[{id:me,name:uname()}]};put('rooms/'+room.code,{j:JSON.stringify({seats:room.seats})});watchInputs();lobby()}
 async function join(code){code=String(code).replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776).replace(/[٠-٩]/g,d=>d.charCodeAt(0)-1632).replace(/\D/g,'');if(!await ready)return fail();if(!/^\d{4}$/.test(code))return modal('<p>کد چهاررقمی را وارد کنید.</p>',[['باشه',askJoin]]);
- const r=room={code,seats:[]};let last=0,asked=0,seat=-1,q=Promise.resolve();const inp='rooms/'+code+'/in/'+me;
+ const r=room={code,seats:[]};let last=0,asked=0,seat=-1,q=Promise.resolve(),mine=null;const inp='rooms/'+code+'/in/'+me;
  put(inp,{name:uname()});modal('<p>در انتظار میزبان…</p>',[['خروج',()=>{room=null;menu()}]]);
  db.doc('rooms/'+code).onSnapshot(s=>{if(room!==r||!s.exists)return;const st=JSON.parse(s.data().j);r.seats=st.seats;seat=st.seats.findIndex(p=>p.id===me);if(seat<0)return;if(!st.started)return lobby();
   names(st.seats,seat);const R=i=>i===undefined?i:(i-seat+5)%5;
   for(const e of st.ev){if(e.n<=last)continue;last=e.n;q=q.then(async()=>{if(room!==r)return;if(!G||G.net!==code){ov.innerHTML='';log=[];pending=null;G={net:code,players:[],turnOf:0,stats:[0,1,2,3,4].map(()=>({bluff:0,caught:0,won:0,lost:0,coins:0})),winner:()=>null}}
-    G.players=rot(e.p,seat);G.turnOf=R(e.turn);const d={...e.d,p:R(e.d.p),t:R(e.d.t)};
+    G.players=rot(e.p,seat);if(mine&&mine.hand)G.players[0].cards=mine.hand;G.turnOf=R(e.turn);const d={...e.d,p:R(e.d.p),t:R(e.d.t)};
     if(e.k==='end'){room=null;end(d.p===0);return}
     if(e.k!=='pass'&&e.k!=='done'){msg=describe(e.k,d);log.push(msg)}if(!pending)render();await show(e.k,d)})}
-  const a=st.asks[seat];if(a&&a.n!==asked){asked=a.n;q=q.then(async()=>{if(room!==r||!G)return;const x={...a.q};if(x.who!==undefined)x.who=R(x.who);
+  ask()});
+  const ask=()=>{const a=mine;if(room===r&&a&&a.n&&a.n!==asked&&last>=a.after){asked=a.n;q=q.then(async()=>{if(room!==r||!G)return;const x={...a.q};if(x.who!==undefined)x.who=R(x.who);
     const v=await human.decide({me:0,cards:a.cards,players:rot(G.players.map(p=>({coins:p.coins,n:live(p).length,claims:p.claims,dead:p.cards.filter(c=>c.dead).map(c=>c.r)})),0)},x);
-    const out=v&&v.a&&v.t!==undefined?{a:v.a,t:(v.t+seat)%5}:v;put(inp,{name:uname(),n:a.n,j:JSON.stringify({n:a.n,v:out===undefined?null:out})})})}})}
+    const out=v&&v.a&&v.t!==undefined?{a:v.a,t:(v.t+seat)%5}:v;put(inp,{name:uname(),n:a.n,j:JSON.stringify({n:a.n,v:out===undefined?null:out})})})}};
+  db.doc('rooms/'+code+'/to/'+me).onSnapshot(s=>{if(room===r&&s.exists){mine=JSON.parse(s.data().j);q=q.then(()=>{if(room===r&&G&&G.net===code&&G.players[0]){G.players[0].cards=mine.hand;if(!pending)render()}});ask()}})}
 let code='';const ask0=()=>modal('<h2>بازی آنلاین</h2>',[['ساخت اتاق',host,1],['پیوستن با کد',askJoin],['بستن']]);
 const askJoin=()=>{modal('<h2>پیوستن با کد</h2><div id="net"><label for="code">برای ورود، کد ۴ رقمی را در کادر سفید بنویس:</label><input id="code" inputmode="numeric" maxlength="4" placeholder="_ _ _ _"></div>',[['ورود',()=>join(box.value),1],['برگشت',ask0]]);const box=$('#code');box.focus()};
 const menuA=menu;menu=(...a)=>{room=null;menuA(...a);const m=app.querySelector('.menu');if(m){const b=document.createElement('button');b.className='hot';b.textContent='بازی آنلاین با دوستان';b.onclick=ask0;const f=m.querySelector('button');f?f.before(b):m.prepend(b)}};menu();
