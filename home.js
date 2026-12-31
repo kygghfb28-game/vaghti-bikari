@@ -10,22 +10,23 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .cont{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:18px;background:#ffffff12;text-align:right}
 .g{border-radius:26px;padding:20px;display:grid;gap:10px;position:relative;overflow:hidden}.g>svg{position:absolute;left:-10px;top:-10px;width:140px;height:140px;opacity:.18;transform:rotate(-15deg);pointer-events:none}
 .g h2{margin:0;font-size:1.8rem}.g p{margin:0;opacity:.85;font-size:.9rem}.g .row2{display:flex;gap:8px}.g button{padding:12px 16px;border-radius:14px;background:#ffffff24;font-weight:700;flex:1}.g button.go{background:#fff;color:#7a1430;flex:2}
-.spoon{background:linear-gradient(135deg,#f26a1b,#b5184a)}.coup{background:linear-gradient(135deg,#5b0f22,#1a0710);border:1px solid #d4af5f88}.coup h2,.coup>svg{color:#ffd98a}
+.spoon{background:linear-gradient(135deg,#f26a1b,#b5184a)}.coup{background:linear-gradient(135deg,#5b0f22,#1a0710);border:1px solid #d4af5f88}.arena{background:linear-gradient(135deg,#c2741c,#4a2508)}.coup h2,.coup>svg{color:#ffd98a}
 .nav{position:fixed;bottom:calc(10px + env(safe-area-inset-bottom));left:12px;right:12px;max-width:480px;margin:auto;display:flex;padding:6px;border-radius:24px;background:#16213acc;backdrop-filter:blur(18px) saturate(1.6);border:1px solid #ffffff26;z-index:20}
 .nav button{flex:1;background:none;display:grid;justify-items:center;gap:2px;font-size:.72rem;padding:6px;border-radius:18px;opacity:.65}.nav button.on{background:#f26a1b33;opacity:1;color:#ffc08a}
 .rec{background:#ffffff10;border-radius:16px;padding:14px}
 </style>`);
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
-const play=k=>{try{localStorage.setItem('vb-last',JSON.stringify(k))}catch(e){}k==='coup'?location.href='coup.html?v='+Date.now():modePage()};
+const play=k=>{try{localStorage.setItem('vb-last',JSON.stringify(k))}catch(e){}k==='coup'?location.href='coup.html?v='+Date.now():k==='arena'?location.href='arena.html?v='+Date.now():modePage()};
 const nav=on=>`<nav class="nav">${[['home','خانه'],['room','اتاق'],['cup','رکوردها'],['user','پروفایل']].map(([k,t])=>`<button data-go="${k}" class="${k===on?'on':''}">${svg(I[k])}${t}</button>`).join('')}</nav>`;
 function show(html,on){frame(`<div class="nh">${html}</div>${nav(on)}`);
- const act={home:()=>menu(),room:rooms,cup:records,user:me,help,friends:()=>virtualPage(),net:()=>location.href='coup.html?online=1&v='+Date.now(),rs:()=>{rulesPage();app.querySelector('.muted')?.remove();back(help);top_()},rc:()=>{show(`<div class="nh-top"><h1>قوانین کودتا</h1><button class="ib" data-go="help">←</button></div><div class="rec">${COUP}</div>`,'home')},spoon:()=>play('spoon'),coup:()=>play('coup')};
+ const act={arena:()=>play('arena'),home:()=>menu(),room:rooms,cup:records,user:me,help,friends:()=>virtualPage(),net:()=>location.href='coup.html?online=1&v='+Date.now(),rs:()=>{rulesPage();app.querySelector('.muted')?.remove();back(help);top_()},rc:()=>{show(`<div class="nh-top"><h1>قوانین کودتا</h1><button class="ib" data-go="help">←</button></div><div class="rec">${COUP}</div>`,'home')},spoon:()=>play('spoon'),coup:()=>play('coup')};
  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>act[b.dataset.go]())}
 function home(){const last=get('vb-last',null);
  show(`<div class="nh-top"><h1>وقتی بیکاری</h1><button class="ib" data-go="help" aria-label="قوانین">${svg(I.help)}</button></div>
- ${last?`<button class="cont" data-go="${last}">${svg(I[last==='coup'?'crown':'spoon'])}<span>ادامه بده: <b>${last==='coup'?'کودتا':'قاشق'}</b></span></button>`:''}
+ ${last?`<button class="cont" data-go="${last}">${svg(I[last==='coup'?'crown':'spoon'])}<span>ادامه بده: <b>${last==='coup'?'کودتا':last==='arena'?'میدان تمرین و نبرد':'قاشق'}</b></span></button>`:''}
  <section class="g spoon">${svg(I.spoon)}<h2>قاشق</h2><p>۲ تا ۶ نفر · سرعت و حواس‌جمعی</p><div class="row2"><button class="go" data-go="spoon">شروع بازی</button><button data-go="friends">با دوستان</button></div></section>
- <section class="g coup">${svg(I.crown)}<h2>کودتا</h2><p>۲ تا ۶ نفر · بلوف و سیاست</p><div class="row2"><button class="go" data-go="coup">ورود به دربار</button></div></section>`,'home')}
+ <section class="g coup">${svg(I.crown)}<h2>کودتا</h2><p>۲ تا ۶ نفر · بلوف و سیاست</p><div class="row2"><button class="go" data-go="coup">ورود به دربار</button></div></section>
+ <section class="g arena">${svg('<circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/>')}<h2>میدان تمرین و نبرد</h2><p>تیراندازی اول‌شخص · رکورد بزن</p><div class="row2"><button class="go" data-go="arena">ورود به میدان</button></div></section>`,'home')}
 function records(){const h=get('vb-history',[]),v=get('vb-full-game',{});
  const esc=t=>String(t||'').replace(/</g,'&lt;'),wins=g=>h.filter(x=>x.g===g&&/بردی/.test(x.why)).length;
  const medals=[['✨','اولین امتیاز',h.some(x=>x.d>0)],['🥄','برد در قاشق',wins('قاشق')>0],['👑','برد در کودتا',wins('کودتا')>0],['🔥','رکورد ۱۰ امتیاز',(v.best||0)>=10]];
