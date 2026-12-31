@@ -1131,6 +1131,14 @@ function add(){const help=app.querySelector('.nh-top [data-go=help]');if(!help||
  b.onclick=()=>{try{localStorage.setItem('vb-light',is()?'0':'1')}catch(e){}apply();b.textContent=is()?'🌙':'☀️'};help.before(b)}
 apply();add();
 })();
+// حالت روشن صفحهٔ بازی: دور میز روشن، خود میز با طرح انتخابی
+document.head.insertAdjacentHTML('beforeend',(()=>{const g='html[data-light] body[data-theme]';return `<style>
+${g}{background:linear-gradient(180deg,#fff7ee,#e9eefb)!important}
+${g} #app .game-head .pill,${g} #app .hand-wrap,${g} #app .section:has(.log),${g} #app .back{background:#fff!important;border-color:#1d22332b!important;color:#1d2233!important;box-shadow:0 4px 14px #1d22331a!important}
+${g} #app .hand-wrap :is(b,h2,h3,p,span:not(.card *),.muted),${g} #app .log,${g} #app .game-head .pill *{color:#1d2233}
+${g} #app .hand-wrap .card,${g} #app .hand-wrap .card *{box-shadow:none}
+</style>`})());
+document.head.insertAdjacentHTML('beforeend','<style>html[data-light] body[data-theme] #app .back::before,html[data-light] body[data-theme] #app .back::after,html[data-light] body[data-theme] #app .back *{color:#1d2233!important;border-color:#1d2233!important}#app .game-head .pill{white-space:nowrap!important;line-height:1.4}</style>');
 
 </script>
 <script>
