@@ -1,6 +1,6 @@
 // نصب آفلاین: اول اینترنت (تا همیشه تازه باشد)، بدون اینترنت از حافظه
-const C='vb-v1';
-const FILES=['./','index.html','coup.html','style.css','manifest.json','icon-192.png','icon-512.png',...'vendor-supabase app supabase realtime room game stickers rounds scores invite look bluff anim coup history account home polish medals skins light credit full coup-net'.split(' ').map(n=>n+'.js')];
+const C='vb-v2';
+const FILES=['./','index.html','coup.html','style.css','manifest.json','icon-192.png','icon-512.png',...'vendor-supabase app supabase realtime room game stickers rounds scores invite look bluff anim coup history account home polish medals skins light credit full coup-net icons'.split(' ').map(n=>n+'.js')];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>Promise.all(FILES.map(f=>c.add(new Request(f,{cache:'reload'})).catch(()=>{})))));self.skipWaiting()});
 self.addEventListener('activate',e=>e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET'||new URL(r.url).origin!==location.origin)return;
