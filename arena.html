@@ -65,6 +65,11 @@ canvas{display:block;position:fixed;inset:0}
 </style>
 </head>
 <body>
+<style>#intro{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(circle at 80% 10%,#f59e0b55,transparent 45%),#0f1424;font-family:Vazirmatn,sans-serif;color:#fff;overflow:auto}
+#intro section{width:100%;max-width:420px;display:grid;gap:12px;padding:26px 20px;border-radius:28px;background:linear-gradient(135deg,#c2741c,#4a2508);box-shadow:0 20px 50px #0008;text-align:center}
+#intro h1{margin:0;font-size:1.7rem}#intro p{margin:0;opacity:.9}#intro button{border:0;border-radius:14px;padding:14px;font:700 1rem Vazirmatn,sans-serif;background:#ffffff24;color:#fff}#intro button.go{background:#fff;color:#7a1430}</style>
+<div id="intro"><section><svg viewBox="0 0 24 24" width="64" height="64" style="margin:auto" fill="none" stroke="#fff" stroke-width="1.6"><circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg><h1>میدان تمرین و نبرد</h1><p>تیراندازی اول‌شخص · رکورد بزن</p><button class="go" id="ig">شروع بازی</button><button onclick="location.href='index.html'">بازگشت به خانه</button></section></div>
+
 <div class="h" id="top"><span id="ammo"></span><span id="left"></span><span id="time"></span></div>
 <div class="h" id="msg"></div><div class="h" id="x"></div>
 <div id="panel" hidden>
@@ -93,8 +98,8 @@ canvas{display:block;position:fixed;inset:0}
 <div class="v" id="vpick" hidden><b>اسلحه را انتخاب کنید</b><div class="v" id="guns"></div><button class="back">بازگشت</button></div>
 <div class="v" id="vjoin" hidden><input id="code" inputmode="numeric" maxlength="4" placeholder="کد اتاق" dir="ltr"><button id="join">ورود</button><button class="back">بازگشت</button></div>
 <div class="v" id="vroom" hidden><b id="rc"></b><div id="who" style="white-space:pre-line"></div><select id="rg" aria-label="اسلحه"></select><button id="ready">آماده‌ام</button><button class="back">بازگشت</button></div></div>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script>
+<script type="text/game" src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script type="text/game">
 const $=id=>document.getElementById(id),V=THREE.Vector3;
 const R=new THREE.WebGLRenderer({antialias:!matchMedia('(pointer:coarse)').matches,powerPreference:'high-performance'});R.setPixelRatio(Math.min(devicePixelRatio,2));document.body.prepend(R.domElement);
 const S=new THREE.Scene();S.background=new THREE.Color(0xbcd3dd);S.fog=new THREE.Fog(0xbcd3dd,35,90);
@@ -453,7 +458,7 @@ mn.onclick=()=>{if(editing)return;const o=$('bar').classList.toggle('open');if(!
 $('quit').addEventListener('click',()=>$('bar').classList.remove('open'));
 document.head.insertAdjacentHTML('beforeend','<style>#bar{flex-direction:column;align-items:flex-end;direction:ltr}#bar #mn{font-size:18px;width:40px;height:40px;padding:0}#bar:not(.open)>:not(#mn){display:none!important}#bar>[hidden]{display:none!important}#bar #quit{position:static;margin:0;font:400 13px Vazirmatn,Tahoma;background:#a8352a;color:#fff}</style>');
 </script>
-<script id="atmos">
+<script type="text/game" id="atmos">
 // لایهٔ مستقل جلوه‌ها: اگر خطا بدهد، خود بازی سالم می‌ماند
 (()=>{
 let o={w:'original',q:'ultra',amb:.4};try{Object.assign(o,JSON.parse(localStorage.atmos2||'{}'))}catch(e){}
@@ -503,7 +508,7 @@ const save=()=>{try{localStorage.atmos2=JSON.stringify(o)}catch(e){}};
 quality();loadMap(sel2);reset();
 })();
 </script>
-<script id="extra">
+<script type="text/game" id="extra">
 R.setSize(360,180,false);
 const SIMG=SK.map(it=>{const sc=new THREE.Scene(),g=models[0].clone(true);sc.background=new THREE.Color(0x56646b);g.visible=true;
 g.children.forEach(m=>{m.material=m.material.clone();if(m.userData.skin)m.material.color.setHex(it[2])});
@@ -520,7 +525,7 @@ const k=lv?foes.filter(g=>g.userData.dead).length:online?myK:targets.filter(g=>g
 sv.stat.games++;sv.stat.kills+=k;if(t.includes('بردید')||t.includes('شکست خورد'))sv.stat.wins++;store();$('ot').textContent=t+' — کشته: '+k};
 prof();
 </script>
-<script id="extra2">
+<script type="text/game" id="extra2">
 let ads=false,tm=false;
 const team=id=>room.peers().map(p=>p.peer).sort().indexOf(id)%2;
 // دوربین شاتگان
@@ -558,7 +563,7 @@ let sk=0;WP[2].rec=4.5;
 const sh3=shoot;shoot=()=>{const a=ammo;sh3();if(ammo<a&&wi==2&&scoped)sk=.17};
 const an5=animate;animate=d=>{an5(d);sk=run?sk*Math.exp(-d*6):0;C.rotation.x=pitch+sk};
 </script>
-<script id="ultra">
+<script type="text/game" id="ultra">
 (()=>{
 const ultra=()=>$('aq').value=='ultra',wet=()=>$('aw').value=='rain';
 const tx=(kind,rx,ry)=>{const c=document.createElement('canvas');c.width=c.height=512;const x=c.getContext('2d'),R_=Math.random;
@@ -601,7 +606,7 @@ rings.forEach(m=>{const u=m.userData;u.a+=d*2.2;if(u.a>1){u.a=0;m.position.set(c
 loadMap(sel2);reset();
 })();
 </script>
-<script id="knives">
+<script type="text/game" id="knives">
 (()=>{
 const KN=[['کارامبیت',0x9fd8ff,'kar'],['باترفلای',0xd8dde3,'but'],['خنجر پارسی',0xe0b23a,'kar'],['تیغهٔ سایه',0x7b3fc4,'bow'],['تبرچه',0xb0413a,'axe']];
 let ki=0,t=9,sw=9,view3=false;try{ki=+localStorage.knife%KN.length||0}catch(e){}
@@ -695,7 +700,7 @@ document.head.insertAdjacentHTML('beforeend','<style>#perf{left:50%;transform:tr
 window.knifeHold=hold;window.third=tog;
 })();
 </script>
-<script id="perfboost">
+<script type="text/game" id="perfboost">
 (()=>{
 // ۱) نوشته‌های HUD فقط ده بار در ثانیه و فقط در صورت تغییر
 const desc=Object.getOwnPropertyDescriptor(Node.prototype,'textContent'),q=new Map();
@@ -716,10 +721,12 @@ if(fps<best*.9&&ratio>.85){ratio=Math.max(.85,ratio-.2);good=0;apply()}else if(f
 apply();
 })();
 </script>
-<style>#intro{position:fixed;inset:0;z-index:99;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(circle at 80% 10%,#f59e0b55,transparent 45%),#0f1424;font-family:Vazirmatn,sans-serif;color:#fff;overflow:auto}
-#intro section{width:100%;max-width:420px;display:grid;gap:12px;padding:26px 20px;border-radius:28px;background:linear-gradient(135deg,#c2741c,#4a2508);box-shadow:0 20px 50px #0008;text-align:center}
-#intro h1{margin:0;font-size:1.7rem}#intro p{margin:0;opacity:.9}#intro button{border:0;border-radius:14px;padding:14px;font:700 1rem Vazirmatn,sans-serif;background:#ffffff24;color:#fff}#intro button.go{background:#fff;color:#7a1430}</style>
-<div id="intro"><section><svg viewBox="0 0 24 24" width="64" height="64" style="margin:auto" fill="none" stroke="#fff" stroke-width="1.6"><circle cx="12" cy="12" r="7"/><path d="M12 2v6M12 16v6M2 12h6M16 12h6"/></svg><h1>میدان تمرین و نبرد</h1><p>تیراندازی اول‌شخص · رکورد بزن</p><button class="go" id="ig">شروع بازی</button><button onclick="location.href='index.html'">بازگشت به خانه</button></section></div>
-<script>document.getElementById('ig').onclick=()=>{document.getElementById('intro').remove();try{reset()}catch(e){console.error(e)}}</script>
+
+<script>document.getElementById('ig').onclick=async function(){this.disabled=true;this.textContent='در حال بارگذاری…';
+for(const o of document.querySelectorAll('script[type="text/game"]')){const n=document.createElement('script');
+if(o.src){n.src=o.src;const ok=await new Promise(r=>{n.onload=()=>r(1);n.onerror=()=>r(0);document.body.appendChild(n)});
+if(!ok){this.disabled=false;this.textContent='اینترنت وصل نیست؛ دوباره بزن';n.remove();return}}
+else{n.textContent=o.textContent;document.body.appendChild(n)}}
+document.getElementById('intro').remove()}</script>
 </body>
 </html>
