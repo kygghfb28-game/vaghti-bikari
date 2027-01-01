@@ -827,9 +827,35 @@ html body #start{padding-bottom:calc(80px + env(safe-area-inset-bottom))!importa
 (()=>{const $=i=>document.getElementById(i),nav=$('nav'),cur=()=>document.querySelector('#start .v:not([hidden])');
 nav.onclick=e=>{const b=e.target.closest('button');if(!b||b.getAttribute('aria-current'))return;const v=b.dataset.v;
 if(v==='exit')location.href='index.html';else if(v==='vmain')cur()?.querySelector('.back,#lvls')?.click();else $(b.dataset.t).click()};
-const sync=()=>{const c=cur()?.id,h=!!$('intro')?.offsetParent||!!$('intro')&&!$('intro').hidden&&getComputedStyle($('intro')).display!=='none'||$('start').hidden||c==='vroom'||c==='vresult';
+const sync=()=>{const c=cur()?.id,h=!!$('intro')?.offsetParent||!!$('intro')&&!$('intro').hidden&&getComputedStyle($('intro')).display!=='none'||$('start').hidden||$('start').style.display==='none'||c==='vroom'||c==='vresult';
 if(nav.hidden!==h)nav.hidden=h;nav.querySelectorAll('button').forEach(b=>b.dataset.v===c?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))};
 new MutationObserver(sync).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','style']});sync()})();
+</script>
+<style>
+/* این‌ها در نوار پایین هستند */
+html body #start #vmain>:is(#st,#sh,#jn){display:none!important}
+html body #start:not([hidden]):not([style*="none"]){display:grid!important}
+html body #start #vmain>:is(#go,#mk){grid-column:1/-1}
+@media (orientation:portrait){html body #start{grid-template-areas:"t" "d" "s"}}
+html body #start.sub{padding-top:calc(58px + env(safe-area-inset-top))!important}
+#cls{position:fixed;right:10px;top:calc(8px + env(safe-area-inset-top));z-index:10;width:42px;height:42px;min-height:0;padding:0;border:1px solid #fff5;border-radius:8px;background:#080c11e6;color:#fff;font:400 24px/1 Vazirmatn,Tahoma}
+#cls[hidden]{display:none}
+</style>
+<button id="cls" aria-label="بستن" hidden>×</button>
+<script>
+(()=>{const g=id=>document.getElementById(id);
+const boot=setInterval(()=>{if(!g('prof'))return;clearInterval(boot);
+const S=g('start'),x=g('cls');
+const deep=()=>S.style.display==='none'||g('vmain').hidden||!g('over').hidden;
+// یک ضربه: از هر مرحله‌ای مستقیم به صفحهٔ اصلی میدان
+function close(){if(editing){g('panel').hidden=true;g('ed').click()}g('over').hidden=true;done=false;g('panel').hidden=true;g('bar').classList.remove('open');quit()}
+let pushed=false;
+function sync(){x.hidden=!deep()||!g('panel').hidden;S.classList.toggle('sub',g('vmain').hidden);if(!pushed&&deep()){history.pushState({ar:1},'');pushed=true}}
+const o=new MutationObserver(sync);
+[[S,'style'],[g('vmain'),'hidden'],[g('over'),'hidden'],[g('panel'),'hidden']].forEach(([e,a])=>o.observe(e,{attributes:true,attributeFilter:[a]}));
+x.onclick=close;
+addEventListener('popstate',()=>{if(!pushed)return;pushed=false;if(deep())close();else history.back()});
+sync()},300)})();
 </script>
 </body>
 </html>
