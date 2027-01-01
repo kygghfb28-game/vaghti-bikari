@@ -728,5 +728,108 @@ if(o.src){n.src=o.src;const ok=await new Promise(r=>{n.onload=()=>r(1);n.onerror
 if(!ok){this.disabled=false;this.textContent='اینترنت وصل نیست؛ دوباره بزن';n.remove();return}}
 else{n.textContent=o.textContent;document.body.appendChild(n)}}
 document.getElementById('intro').remove()}</script>
+
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&display=swap" rel="stylesheet">
+<style id="ui3">
+:root{--ink:#080c11;--glass:#101822b3;--line:#cfe0f026;--sand:#f0c66e;--red:#e4533d;--cut:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px)}
+html body button,html body select,html body input:not([type=range]):not([type=color]){font-family:Vazirmatn,Tahoma;color:#fff;background:var(--glass);border:1px solid var(--line);border-radius:4px;min-height:42px}
+html body button:active{transform:scale(.97);border-color:var(--sand)}
+html body button:focus-visible{outline:2px solid var(--sand);outline-offset:-4px}
+html body button[aria-pressed=true]{border-color:var(--sand);box-shadow:inset 0 -4px var(--sand)}
+html body option{background:var(--ink)}
+html body input{accent-color:var(--sand)}
+html body #start{display:grid;gap:14px;align-content:start;justify-content:stretch!important;align-items:start;text-align:right;box-shadow:inset 0 0 0 100vmax #060a1080;padding:calc(12px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+html body #start[hidden],html body #over[hidden],html body #intro[hidden]{display:none}
+html body #start h1{font:400 2rem Lalezar,Vazirmatn;color:#fff;margin:0;grid-area:t;padding-left:54px;border-bottom:1px solid var(--line)}
+#deck{grid-area:d;min-width:0}#side{grid-area:s;display:grid;gap:10px;min-width:0}
+html body #start p{margin:0;max-width:none;font-size:12px;line-height:1.9;opacity:.85}
+#side details{background:var(--glass);border:1px solid var(--line);padding:10px 12px;font-size:13px}
+html body #start .v button{font-weight:800;padding:10px;clip-path:var(--cut)}
+html body #start #vmain:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html body #start #vmain>*{margin:0;width:100%;min-height:72px;text-align:right;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;font-size:15px}
+html body #start #vmain>#st{grid-column:1/-1;min-height:104px;font:400 1.9rem Lalezar;color:#15110a;background:linear-gradient(105deg,var(--sand),#c98a34)}
+html body #start #vmain>select{grid-column:1/-1;min-height:42px;display:block}
+html body #start #vmain>#go{background:var(--glass);color:#fff}
+html body #start{padding-left:16px!important}
+#vmain button::after{font:400 11px Vazirmatn;opacity:.7}
+#st::after{content:'۵۰ مرحله تا غول آخر'}#go::after{content:'هدف‌زنی برای رکورد'}#sh::after{content:'اسلحه و ظاهر'}#mk::after{content:'دوستانت را دعوت کن'}#jn::after{content:'با کد چهار رقمی'}
+html body #start #grid{grid-template-columns:repeat(5,1fr);gap:6px}
+html body #start #items:not([hidden]){display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+html body #start #guns{grid-template-columns:1fr 1fr}
+html body #start #code{width:100%;margin:0;font-size:2rem;letter-spacing:.4em;box-sizing:border-box}
+#vroom #who{background:var(--glass);border-right:3px solid var(--sand);padding:12px;min-height:80px}
+#vresult #res{font:400 2rem Lalezar;text-align:center;color:var(--sand)}
+.coin{color:var(--sand);font-size:18px}
+html body #start #maps:not([hidden]){grid-template-columns:repeat(3,1fr)}
+html body #start #maps button{clip-path:none;font-size:12px}
+html body #top{left:0;right:0;top:calc(8px + env(safe-area-inset-top));justify-content:center;gap:2px}
+html body #top span{background:var(--glass);padding:4px 18px;font-size:13px;white-space:nowrap}
+html body #top span:empty{display:none}
+html body #top #ammo{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(28px + env(safe-area-inset-bottom));font:400 1.5rem Lalezar;border-bottom:3px solid var(--sand)}
+html body #hpb{width:min(260px,32vw);height:10px;border:0;background:#0009;bottom:calc(10px + env(safe-area-inset-bottom));clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+html body #perf{top:calc(42px + env(safe-area-inset-top));opacity:.5}
+html body #bar{left:10px;top:calc(8px + env(safe-area-inset-top));align-items:stretch;gap:4px}
+html body #bar.open{background:#080c11e6;border:1px solid var(--line);padding:8px;width:170px}
+html body #bar #mn{width:42px;align-self:flex-end}
+html body #bar #quit{background:#e4533d55;color:#fff}
+html body #panel{top:0;right:0;bottom:0;max-height:none;width:min(260px,70vw);box-sizing:border-box;padding:calc(16px + env(safe-area-inset-top)) 16px;background:#080c11ee;border-right:0;border-left:3px solid var(--sand);align-content:start;gap:16px;overflow:auto}
+html body #panel[hidden]{display:none}
+html body .b{width:58px;height:58px;min-height:0;border-radius:50%;background:#0a101670;border:1.5px solid #fff5;font-size:11px}
+html body #fire{width:92px;height:92px;right:20px;bottom:calc(28px + env(safe-area-inset-bottom));background:#e4533da8;border:3px double #fffa;font:400 1.4rem Lalezar}
+html body #jump{right:28px;bottom:calc(136px + env(safe-area-inset-bottom))}
+html body #slide{right:126px;bottom:calc(92px + env(safe-area-inset-bottom))}
+html body #rel{right:126px;bottom:calc(20px + env(safe-area-inset-bottom))}
+html body #kb{right:198px;bottom:calc(48px + env(safe-area-inset-bottom))}
+html body #aim{right:100px;left:auto;top:auto;bottom:calc(162px + env(safe-area-inset-bottom))}
+html body #joy{background:#0a101650;border:1.5px solid #fff3}
+html body #over{background:linear-gradient(#060a10b0,#060a10f2);gap:16px}
+html body #over h2{font:400 3rem Lalezar;color:var(--sand);margin:0}
+html body #home{background:var(--sand);color:#15110a;clip-path:var(--cut);min-width:220px}
+html body #intro{background:radial-gradient(circle at 20% 20%,#253650,var(--ink) 70%);align-items:flex-end;justify-content:flex-start}
+html body #intro section{background:none;box-shadow:none;text-align:right;border-radius:0}
+html body #intro svg{display:none}
+html body #intro h1{font:400 3rem/1.3 Lalezar}
+html body #intro button{border-radius:0;clip-path:var(--cut)}
+html body #intro button.go{background:var(--sand);color:#15110a}
+@media (orientation:landscape){
+ html body #start{grid-template-columns:minmax(260px,380px) 1fr;grid-template-areas:"t t" "d s";column-gap:28px}
+}
+@media (orientation:portrait){
+ html body #start{grid-template-columns:1fr;grid-template-areas:"t" "s" "d"}
+ html body #top #ammo{top:calc(66px + env(safe-area-inset-top));bottom:auto}
+ html body #hpb{top:calc(48px + env(safe-area-inset-top));bottom:auto;width:46vw}
+ html body #fire{right:14px}
+ html body #jump{right:20px;bottom:calc(134px + env(safe-area-inset-bottom))}
+ html body #slide{right:112px;bottom:calc(92px + env(safe-area-inset-bottom))}
+ html body #rel{right:112px;bottom:calc(22px + env(safe-area-inset-bottom))}
+ html body #kb{right:112px;bottom:calc(162px + env(safe-area-inset-bottom))}
+ html body #aim{right:24px;bottom:calc(206px + env(safe-area-inset-bottom))}
+}
+@media (pointer:fine){html body #kb{display:none}}
+</style>
+<script>
+(()=>{const s=document.getElementById('start'),deck=document.createElement('div'),side=document.createElement('div');deck.id='deck';side.id='side';
+const h=document.createElement('details');h.innerHTML='<summary>راهنمای بازی</summary>';
+s.querySelectorAll(':scope>p').forEach(p=>h.append(p));
+deck.append(...s.querySelectorAll(':scope>.v'));side.append(document.getElementById('maps'),h);s.append(deck,side)})();
+</script>
+<style>
+#nav{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom));width:min(560px,calc(100% - 16px));display:grid;grid-template-columns:repeat(5,1fr);z-index:6;direction:rtl;background:#080c11eb;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+#nav[hidden]{display:none}
+html body #start>#deck,html body #start>#side{width:100%;max-width:none!important;justify-self:stretch}
+html body #nav button{display:grid;justify-items:center;align-content:center;gap:1px;min-height:54px;border:0;border-radius:0;background:none;font-size:11px;padding:4px 0;opacity:.7}
+#nav b{font-size:19px;line-height:1.2}
+html body #nav button[aria-current=page]{opacity:1;color:var(--sand);box-shadow:inset 0 3px var(--sand)}
+html body #start{padding-bottom:calc(80px + env(safe-area-inset-bottom))!important}
+</style>
+<nav id="nav" hidden aria-label="بخش‌های بازی"><button data-v="vmain"><b>⌂</b>خانه</button><button data-v="vlevels" data-t="st"><b>▦</b>مرحله‌ها</button><button data-v="vshop" data-t="sh"><b>◈</b>فروشگاه</button><button data-v="vjoin" data-t="jn"><b>⇄</b>آنلاین</button><button data-v="exit"><b>⏏</b>بازی‌ها</button></nav>
+<script>
+(()=>{const $=i=>document.getElementById(i),nav=$('nav'),cur=()=>document.querySelector('#start .v:not([hidden])');
+nav.onclick=e=>{const b=e.target.closest('button');if(!b||b.getAttribute('aria-current'))return;const v=b.dataset.v;
+if(v==='exit')location.href='index.html';else if(v==='vmain')cur()?.querySelector('.back,#lvls')?.click();else $(b.dataset.t).click()};
+const sync=()=>{const c=cur()?.id,h=!!$('intro')?.offsetParent||!!$('intro')&&!$('intro').hidden&&getComputedStyle($('intro')).display!=='none'||$('start').hidden||c==='vroom'||c==='vresult';
+if(nav.hidden!==h)nav.hidden=h;nav.querySelectorAll('button').forEach(b=>b.dataset.v===c?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))};
+new MutationObserver(sync).observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','style']});sync()})();
+</script>
 </body>
 </html>
