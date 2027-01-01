@@ -748,9 +748,9 @@ body #start>*{max-width:none!important;width:auto;margin:0}
 #hd{grid-area:hd;padding:calc(14px + env(safe-area-inset-top)) 16px 10px;display:grid;gap:10px}
 body #start #hd h1{margin:0;font-size:1.35rem!important;font-weight:800;color:var(--tx)!important;background:none;-webkit-text-fill-color:currentColor;border:0;padding:0}
 #hd h1 i{display:inline-block;width:9px;height:9px;background:var(--am);margin-inline-end:9px;transform:rotate(45deg)}
-#hd #prof{display:grid;grid-template-columns:repeat(5,1fr);margin:0;background:var(--pn);border:1px solid var(--ln);border-radius:var(--r);padding:6px 0}
-#hd #prof span{text-align:center;font-size:10px;color:var(--mut);border-inline-start:1px solid var(--ln)}#hd #prof span:first-child{border:0}
-#hd #prof b{display:block;font-size:16px;color:var(--am)}
+#t-me #prof{display:grid;grid-template-columns:repeat(5,1fr);margin:0;background:var(--pn);border:1px solid var(--ln);border-radius:var(--r);padding:6px 0}
+#t-me #prof span{text-align:center;font-size:10px;color:var(--mut);border-inline-start:1px solid var(--ln)}#t-me #prof span:first-child{border:0}
+#t-me #prof b{display:block;font-size:16px;color:var(--am)}
 #mn-main{grid-area:main;overflow:auto;padding:4px 16px 16px;touch-action:pan-y}
 .tab{display:none;gap:10px;align-content:start;max-width:760px;margin-inline:auto}.tab.on{display:grid;animation:nxin .22s ease-out}
 #start.sub .tab,#start.sub #nav,#start.sub #hd{display:none!important}
@@ -775,8 +775,6 @@ body #start #vmain #st{grid-column:1/-1;min-height:128px;font-size:24px;border-i
 body #start #vmain #go{grid-column:1/-1;background:var(--am);color:#17120a;border:0}#vmain #go::after{color:#4d3b14}
 body #start #vmain #go:hover{background:#f7c268}
 #vmain select{grid-column:1/-1}
-body #start #mapchip{display:flex;align-items:center;gap:12px;padding:8px;text-align:right}
-#mapchip img{width:86px;height:54px;object-fit:cover;border-radius:6px}#mapchip small{display:block;color:var(--mut);font-weight:400}
 body #start #maps{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;overflow:visible;margin:0}
 body #start #maps button{padding:5px 5px 8px;border-radius:var(--r);border:1px solid var(--ln);background:var(--pn);color:var(--tx);font-weight:800}
 body #start #maps button[aria-pressed=true]{border:2px solid var(--am);background:#eeb04a22}
@@ -810,18 +808,18 @@ body #intro button.go{background:var(--am)!important;color:#17120a!important;bor
  body #start{grid-template:"nav hd" auto "nav main" minmax(0,1fr)/88px minmax(0,1fr)}
  #nav{grid-template-columns:1fr;align-content:center;gap:2px;border-top:0;border-inline-start:0;border-inline-end:1px solid var(--ln);padding:6px;overflow:auto}
  body #nav button{border-top:0;border-inline-start:3px solid transparent}body #nav button[aria-selected=true]{border-inline-start-color:var(--am)}
- #hd{grid-template-columns:auto minmax(0,420px);justify-content:space-between;align-items:center;padding-inline:20px}
+ #hd{padding-inline:20px}
  #t-play.on{grid-template-columns:1.1fr 1fr;max-width:940px}
- #t-play #mapchip{grid-column:1/-1}
+ 
  body #start #t-play #vmain{display:contents}body #start #t-play #vmain[hidden]{display:none}
- body #start #t-play #vmain #st{grid-column:1;grid-row:2/span 4;min-height:190px}
+ body #start #t-play #vmain #st{grid-column:1;grid-row:1/span 4;min-height:190px}
  #t-play #vmain>:not(#st){grid-column:2}body #start #t-play #vmain #go{grid-column:2}
 }
-@media (orientation:landscape) and (max-height:460px){#hd{padding-block:8px;grid-template-columns:1fr minmax(0,360px)}body #nav button{padding:3px 0;font-size:10px}#nav svg{width:19px;height:19px}body #start #vmain button{min-height:52px}#t-play #vmain button::after{display:none}}
+@media (orientation:landscape) and (max-height:460px){#hd{padding-block:8px}body #nav button{padding:3px 0;font-size:10px}#nav svg{width:19px;height:19px}body #start #vmain button{min-height:52px}#t-play #vmain button::after{display:none}}
 body #start #vmain button[hidden]{display:none}
 @media (orientation:landscape) and (max-height:460px){
- #hd{padding-top:6px}body #start #hd h1{font-size:1.1rem!important}#hd #prof b{font-size:13px}#mn-main{padding-bottom:8px}
- #t-play.on{gap:6px}#mapchip img{width:56px;height:32px}#mapchip small{display:none}body #start #mapchip{min-height:44px;padding:5px 8px}
+ #hd{padding-top:6px}body #start #hd h1{font-size:1.1rem!important}#t-me #prof b{font-size:13px}#mn-main{padding-bottom:8px}
+ #t-play.on{gap:6px}
  body #start #t-play #vmain #st{min-height:0;font-size:20px}body #start #t-play #vmain>button:not(#st){min-height:42px;padding-block:4px}body #start #vmain select{min-height:42px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -833,15 +831,13 @@ const S=$('start'),el=(t,id,h)=>{const e=document.createElement(t);if(id)e.id=id
 const ic={play:'<path d="M7 4l13 8-13 8z"/>',maps:'<path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/>',gear:'<path d="M3 9h15l3 2v2h-9l-2 6H6l2-6H3z"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-5 4-7 8-7s7 2 8 7"/>',set:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>'};
 const names={play:'بازی',maps:'نقشه‌ها',gear:'تجهیزات',me:'پروفایل',set:'تنظیمات'};
 const hd=el('header','hd','<h1><i></i>میدان تمرین شن‌باد</h1>'),main=el('div','mn-main'),nav=el('nav','nav'),T={};
-S.append(hd,main,nav);hd.append($('prof'));
+S.append(hd,main,nav);
 for(const k in names){T[k]=el('section','t-'+k);T[k].className='tab';main.append(T[k]);
  const b=el('button',null,`<svg viewBox="0 0 24 24">${ic[k]}</svg>${names[k]}`);b.dataset.t=k;b.onclick=()=>go(k);nav.append(b)}
-const chip=el('button','mapchip');chip.className='act';chip.onclick=()=>go('maps');
-const chipDraw=()=>{const b=$('maps').querySelector('[aria-pressed=true]')||$('maps').firstElementChild,im=b.querySelector('img');chip.innerHTML=`<img src="${im.src}" alt=""><span><small>میدان انتخاب‌شده، برای تغییر بزنید</small>${b.textContent}</span>`};
-T.play.append(chip,$('vmain'));T.maps.append($('maps'));
+T.play.append($('vmain'));T.maps.append($('maps'));
 const act=(txt,fn)=>{const b=el('button');b.className='act';b.textContent=txt;b.onclick=fn;return b};
 T.gear.append(act('فروشگاه کاراکتر و اسکین',()=>$('sh').click()));if($('kn'))T.gear.append($('kn'));$('sh').hidden=true;
-T.me.append($('ach'));$('ach').open=true;
+T.me.append($('prof'),$('ach'));$('ach').open=true;
 T.set.append(act('تمام‌صفحه',()=>$('full').click()),act('چیدمان دکمه‌های لمسی',()=>{go('play');$('ed').click()}));
 [...S.querySelectorAll(':scope>p')].forEach(p=>T.set.append(p));
 [...S.querySelectorAll(':scope>.v')].forEach(v=>main.append(v));
@@ -849,14 +845,36 @@ T.set.append(act('تمام‌صفحه',()=>$('full').click()),act('چیدمان 
 const panel=$('panel');
 function park(){if(panel.parentElement!==document.body){panel.hidden=true;document.body.append(panel)}}
 function go(k){for(const x in T)T[x].classList.toggle('on',x===k);[...nav.children].forEach(b=>b.setAttribute('aria-selected',b.dataset.t===k));
- if(k==='set'){T.set.prepend(panel);panel.hidden=false}else park();chipDraw();main.scrollTop=0}
+ if(k==='set'){T.set.prepend(panel);panel.hidden=false}else park();main.scrollTop=0}
 const sync=()=>{const lobby=S.style.display!=='none';document.body.classList.toggle('lobby',lobby);if(!lobby&&panel.parentElement!==document.body)go('play');
  const sub=$('vmain').hidden;S.classList.toggle('sub',sub);if(sub&&panel.parentElement!==document.body)go('play')};
 new MutationObserver(sync).observe(S,{attributes:true,attributeFilter:['style']});
 new MutationObserver(sync).observe($('vmain'),{attributes:true,attributeFilter:['hidden']});
-$('maps').addEventListener('click',chipDraw);
 go('play');sync();
 },250)})();
+</script>
+<style>
+body #start:not([style*="none"]){display:grid!important}
+#cls{position:fixed;right:10px;top:calc(46px + env(safe-area-inset-top));z-index:10;width:40px;height:40px;padding:0;border:1px solid var(--ln);border-radius:8px;background:var(--pn2);color:var(--tx);font:400 24px/1 Vazirmatn,Tahoma}
+#cls[hidden]{display:none}
+</style>
+<button id="cls" aria-label="بستن" hidden>×</button>
+<script>
+(()=>{const g=id=>document.getElementById(id);
+const boot=setInterval(()=>{if(!g('nav'))return;clearInterval(boot);
+const S=g('start'),x=g('cls'),play=document.querySelector('#nav [data-t=play]');
+const deep=()=>S.style.display==='none'||g('vmain').hidden||!g('over').hidden;
+const away=()=>deep()||play.getAttribute('aria-selected')!=='true';
+// یک ضربه: از هر مرحله‌ای مستقیم به صفحهٔ اصلی بازی
+function close(){if(editing){g('panel').hidden=true;g('ed').click()}g('over').hidden=true;done=false;g('panel').hidden=true;g('bar').classList.remove('open');quit();play.click()}
+let pushed=false;
+function sync(){x.hidden=!deep();if(!pushed&&away()){history.pushState({sb:1},'');pushed=true}}
+const o=new MutationObserver(sync);
+[[S,'style'],[g('vmain'),'hidden'],[g('over'),'hidden']].forEach(([e,a])=>o.observe(e,{attributes:true,attributeFilter:[a]}));
+g('nav').addEventListener('click',sync);
+x.onclick=close;
+addEventListener('popstate',()=>{if(!pushed)return;pushed=false;if(away())close();else history.back()});
+sync()},300)})();
 </script>
 </body>
 </html>
